@@ -1,0 +1,1989 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>服務補救旅程 (Service Recovery Journey) — 研究生教學簡報</title>
+  <style>
+    :root {
+      /* === 唯一核准九色編輯色庫 === */
+      --muted-black: #1D1D1B;
+      --seashell: #EAE4DA;
+      --lavender: #808BC5;
+      --tea: #245E55;
+      --pink-quartz: #EAA7C7;
+      --tangerine: #ED773C;
+      --mustard-yellow: #EAC119;
+      --sky: #9ED6DF;
+      --red-passion: #C63F3E;
+
+      /* === 經驗證低透明度細線與次級層級 === */
+      --line-on-light: rgba(29, 29, 27, 0.22);
+      --line-on-light-strong: rgba(29, 29, 27, 0.72);
+      --line-on-dark: rgba(234, 228, 218, 0.26);
+      --line-on-dark-strong: rgba(234, 228, 218, 0.72);
+      --surface-light-tint: rgba(29, 29, 27, 0.045);
+      --surface-dark-tint: rgba(234, 228, 218, 0.06);
+
+      /* === 字型系統 === */
+      --font-zh: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --font-en: "Arial", sans-serif;
+      --font-sans: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Arial", sans-serif;
+      --font-quote: "Noto Serif CJK TC", "Noto Sans CJK TC", "Noto Sans TC", serif;
+
+      /* === 字級 === */
+      --text-hero: 78px;
+      --text-mega: 68px;
+      --text-h1: 42px;
+      --text-h2: 26px;
+      --text-h3: 20px;
+      --text-body: 17px;
+      --text-small: 14px;
+      --text-micro: 12px;
+
+      /* === 間距與圓角 === */
+      --canvas-w: 1600px;
+      --canvas-h: 900px;
+      --pad-x: 72px;
+      --pad-y: 52px;
+      --gap-lg: 28px;
+      --gap-md: 20px;
+      --gap-sm: 12px;
+      --radius-none: 0px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --radius-chart: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--muted-black);
+      color: var(--muted-black);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* === App Shell === */
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--muted-black);
+      position: relative;
+    }
+
+    .scale-box {
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      transform-origin: center center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    /* === Slide Base (1600 x 900 Fixed Canvas) === */
+    .slide {
+      display: none;
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      padding: var(--pad-y) var(--pad-x);
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    .theme-light {
+      background: var(--seashell);
+      color: var(--muted-black);
+    }
+
+    .theme-dark {
+      background: var(--muted-black);
+      color: var(--seashell);
+    }
+
+    .theme-tea {
+      background: var(--tea);
+      color: var(--seashell);
+    }
+
+    /* === Editorial Header & Footer === */
+    .ed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line-on-light);
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-header,
+    .theme-tea .ed-header {
+      border-bottom-color: var(--line-on-dark);
+    }
+
+    .ed-kicker {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ed-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ed-title {
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .ed-page-tag {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-on-light-strong);
+      white-space: nowrap;
+    }
+
+    .theme-dark .ed-page-tag,
+    .theme-tea .ed-page-tag {
+      border-color: var(--line-on-dark-strong);
+    }
+
+    .ed-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      min-height: 0;
+    }
+
+    .ed-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-on-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-micro);
+      font-family: var(--font-sans);
+      opacity: 0.85;
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-footer,
+    .theme-tea .ed-footer {
+      border-top-color: var(--line-on-dark);
+    }
+
+    /* === Tone Helpers (Contrast Verified) === */
+    .bg-tangerine { background: var(--tangerine); color: var(--muted-black); }
+    .bg-mustard { background: var(--mustard-yellow); color: var(--muted-black); }
+    .bg-sky { background: var(--sky); color: var(--muted-black); }
+    .bg-pink { background: var(--pink-quartz); color: var(--muted-black); }
+    .bg-lavender { background: var(--lavender); color: var(--muted-black); }
+    .bg-tea { background: var(--tea); color: var(--seashell); }
+    .bg-seashell { background: var(--seashell); color: var(--muted-black); }
+    .bg-black { background: var(--muted-black); color: var(--seashell); }
+
+    .dot-tea { background: var(--tea); }
+    .dot-tangerine { background: var(--tangerine); }
+    .dot-mustard { background: var(--mustard-yellow); }
+    .dot-sky { background: var(--sky); }
+    .dot-pink { background: var(--pink-quartz); }
+    .dot-lavender { background: var(--lavender); }
+    .dot-red { background: var(--red-passion); }
+
+    /* === Slide 1: Poster Cover (Ref 5) === */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 48px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .poster-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border: 1px solid var(--seashell);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 28px;
+    }
+
+    .poster-h1 {
+      font-size: var(--text-hero);
+      font-weight: 900;
+      line-height: 1.08;
+      margin-bottom: 18px;
+      letter-spacing: -0.02em;
+    }
+
+    .poster-en {
+      font-family: var(--font-en);
+      font-size: 24px;
+      line-height: 1.35;
+      color: var(--pink-quartz);
+      margin-bottom: 34px;
+      font-weight: 400;
+    }
+
+    .poster-quote {
+      border-left: 4px solid var(--mustard-yellow);
+      padding-left: 22px;
+      font-size: 20px;
+      line-height: 1.6;
+      max-width: 820px;
+    }
+
+    .poster-symbol-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+
+    .cover-meta-bar {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr 1.2fr;
+      gap: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line-on-dark);
+      font-size: var(--text-small);
+      line-height: 1.5;
+    }
+
+    .cover-meta-bar span.meta-label {
+      display: block;
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mustard-yellow);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* === Slide 2 & 6: Dark Chart Blocks (Ref 7) === */
+    .dark-kpi-row {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr 1fr;
+      gap: var(--gap-md);
+    }
+
+    .kpi-block {
+      border-radius: var(--radius-chart);
+      padding: 28px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 285px;
+    }
+
+    .kpi-capsule {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--muted-black);
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .kpi-mega {
+      font-family: var(--font-en);
+      font-size: var(--text-mega);
+      font-weight: 900;
+      line-height: 1;
+      margin: 18px 0 10px;
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-desc {
+      font-size: var(--text-body);
+      line-height: 1.48;
+      font-weight: 600;
+    }
+
+    .split-editorial {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: var(--gap-lg);
+      flex: 1;
+    }
+
+    .dark-outline-panel {
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-chart);
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-tag-dark {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--seashell);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    /* === Slide 3: Asymmetric Magazine (Ref 3 + Ref 1) === */
+    .asym-layout {
+      display: grid;
+      grid-template-columns: 0.42fr 0.58fr;
+      gap: 36px;
+      flex: 1;
+      align-items: stretch;
+    }
+
+    .asym-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .flat-box {
+      padding: 22px 24px;
+      border: 1.5px solid var(--muted-black);
+      border-radius: var(--radius-none);
+    }
+
+    .flat-box-tea {
+      padding: 22px 24px;
+      background: var(--tea);
+      color: var(--seashell);
+    }
+
+    .ed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: var(--text-body);
+      line-height: 1.52;
+    }
+
+    .ed-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .ed-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+
+    /* === Slide 4: Curly Braces & Fork (Ref 2) === */
+    .phase-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.15fr;
+      gap: 24px;
+      flex: 1;
+    }
+
+    .phase-col {
+      display: flex;
+      flex-direction: column;
+      border-top: 4px solid var(--muted-black);
+      padding-top: 16px;
+      gap: 12px;
+    }
+
+    .phase-col.phase-pre { border-top-color: var(--tangerine); }
+    .phase-col.phase-rec { border-top-color: var(--tea); }
+    .phase-col.phase-post { border-top-color: var(--lavender); }
+
+    .phase-num {
+      font-family: var(--font-en);
+      font-size: 36px;
+      font-weight: 900;
+      line-height: 1;
+    }
+
+    .fork-box {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 6px;
+    }
+
+    .fork-ok {
+      background: var(--tea);
+      color: var(--seashell);
+      padding: 14px 16px;
+    }
+
+    .fork-bad {
+      border: 2.5px solid var(--red-passion);
+      padding: 14px 16px;
+    }
+
+    .caution-strip {
+      background: var(--pink-quartz);
+      color: var(--muted-black);
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    .caution-badge {
+      background: var(--muted-black);
+      color: var(--seashell);
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: var(--text-micro);
+      white-space: nowrap;
+    }
+
+    /* === Slide 5: 3 Tracks SVG (Ref 1) === */
+    .track-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      flex: 1;
+    }
+
+    .track-row {
+      display: grid;
+      grid-template-columns: 310px 1fr 340px;
+      align-items: center;
+      gap: 24px;
+      padding: 18px 22px;
+      border-top: 1px solid var(--line-on-light);
+      border-bottom: 1px solid var(--line-on-light);
+      background: var(--surface-light-tint);
+      flex: 1;
+    }
+
+    .boundary-banner {
+      background: var(--lavender);
+      color: var(--muted-black);
+      padding: 18px 26px;
+      display: grid;
+      grid-template-columns: 280px 1fr 1fr;
+      gap: 24px;
+      align-items: center;
+    }
+
+    /* === Slide 6: Dark Charts (Ref 7) === */
+    .chart-grid-dark {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: var(--gap-lg);
+      flex: 1;
+    }
+
+    .chart-card-dark {
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-chart);
+      padding: 26px 30px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: 185px 1fr 68px;
+      align-items: center;
+      gap: 14px;
+      font-size: 15.5px;
+    }
+
+    .bar-row-label {
+      text-align: right;
+      font-weight: 600;
+    }
+
+    .bar-rail {
+      height: 14px;
+      border-radius: var(--radius-pill);
+      background: var(--surface-dark-tint);
+      border: 1px solid var(--line-on-dark);
+      overflow: hidden;
+    }
+
+    .bar-meter {
+      height: 100%;
+      border-radius: var(--radius-pill);
+    }
+
+    .bar-pct {
+      font-family: var(--font-en);
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* === Slide 7: Swiss Matrix + Interactive Filter === */
+    .filter-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      background: transparent;
+      color: var(--muted-black);
+      border: 1.5px solid var(--muted-black);
+      border-radius: var(--radius-pill);
+      padding: 7px 16px;
+      font-family: var(--font-sans);
+      font-size: var(--text-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--muted-black);
+      color: var(--seashell);
+    }
+
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+      flex: 1;
+    }
+
+    .swiss-table th,
+    .swiss-table td {
+      border: 1.5px solid var(--muted-black);
+      padding: 14px 16px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    .swiss-table thead th {
+      background: var(--muted-black);
+      color: var(--seashell);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .swiss-table tbody th {
+      width: 210px;
+      font-size: 16px;
+      font-weight: 800;
+      background: var(--surface-light-tint);
+    }
+
+    .item-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .m-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border: 1.5px solid var(--muted-black);
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--seashell);
+      color: var(--muted-black);
+      transition: opacity 0.15s;
+    }
+
+    .m-chip.accent-pre { background: var(--tangerine); }
+    .m-chip.accent-post { background: var(--sky); }
+    .m-chip.dimmed { opacity: 0.18; }
+
+    .m-chip span.pct {
+      font-family: var(--font-en);
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+
+    /* === Slide 8: 2x2 Asymmetric Empirical Rules === */
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 20px;
+      flex: 1;
+    }
+
+    .rule-panel {
+      padding: 22px 26px;
+      border-top: 4px solid var(--muted-black);
+      background: var(--surface-light-tint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .rule-num {
+      font-family: var(--font-en);
+      font-size: 28px;
+      font-weight: 900;
+      margin-right: 10px;
+    }
+
+    /* === Slide 9: Quote Container (Ref 4) === */
+    .quote-stage {
+      display: grid;
+      grid-template-columns: 0.45fr 0.55fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+
+    .giant-quote-box {
+      background: var(--tea);
+      color: var(--seashell);
+      padding: 30px 36px;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quote-glyph {
+      font-family: var(--font-quote);
+      font-size: 96px;
+      line-height: 0.7;
+      color: var(--mustard-yellow);
+      display: block;
+      margin-bottom: 12px;
+    }
+
+    .scenario-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .scenario-card {
+      padding: 20px 22px;
+      border: 1.5px solid var(--muted-black);
+    }
+
+    /* === Slide 10: 4 Editorial Columns === */
+    .agenda-cols {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 22px;
+      flex: 1;
+    }
+
+    .agenda-col {
+      display: flex;
+      flex-direction: column;
+      border-top: 5px solid var(--muted-black);
+      padding-top: 16px;
+      gap: 12px;
+    }
+
+    .agenda-code {
+      font-family: var(--font-en);
+      font-size: 30px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+    }
+
+    /* === Slide 11: Dark 6 Considerations (Ref 7) === */
+    .six-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .six-top {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .six-bottom {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      flex: 1;
+    }
+
+    .num-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: var(--radius-pill);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-en);
+      font-weight: 900;
+      font-size: 16px;
+      color: var(--muted-black);
+      flex-shrink: 0;
+    }
+
+    /* === Slide 12: Closing 3C + Seminar (Ref 4 & 5) === */
+    .closing-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      flex: 1;
+    }
+
+    .bracket-panel {
+      border-left: 6px solid var(--mustard-yellow);
+      border-right: 6px solid var(--mustard-yellow);
+      padding: 26px 32px;
+      background: var(--surface-dark-tint);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    /* === Minimal Bottom HUD (Uses only :root palette) === */
+    .hud {
+      height: 52px;
+      background: var(--muted-black);
+      color: var(--seashell);
+      border-top: 1px solid var(--line-on-dark);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-small);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      background: transparent;
+      color: var(--seashell);
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-pill);
+      padding: 5px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: var(--seashell);
+      color: var(--muted-black);
+    }
+
+    .hud-btn.active {
+      background: var(--mustard-yellow);
+      color: var(--muted-black);
+      border-color: var(--mustard-yellow);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .hud-counter {
+      font-family: var(--font-en);
+      font-weight: 700;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .progress-rail {
+      width: 220px;
+      height: 6px;
+      background: var(--line-on-dark);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tangerine);
+      width: 8.33%;
+      transition: width 0.2s ease;
+    }
+
+    /* === Notes Drawer === */
+    .notes-drawer {
+      display: none;
+      background: var(--seashell);
+      color: var(--muted-black);
+      border-top: 3px solid var(--tangerine);
+      padding: 14px 32px;
+      font-size: 15px;
+      line-height: 1.55;
+      max-height: 150px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    /* === Overview Modal === */
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0 0 52px 0;
+      background: var(--muted-black);
+      color: var(--seashell);
+      padding: 36px 48px;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .overview-modal.open {
+      display: block;
+    }
+
+    .overview-grid {
+      max-width: 1440px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .ov-card {
+      background: var(--seashell);
+      color: var(--muted-black);
+      padding: 18px 20px;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .ov-card.current {
+      background: var(--mustard-yellow);
+    }
+
+    /* === Print Mode (16:9 Landscape Pages) === */
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      html, body {
+        width: auto;
+        height: auto;
+        overflow: visible;
+        background: var(--seashell);
+      }
+      .hud, .notes-drawer, .overview-modal { display: none !important; }
+      .stage { display: block; background: transparent; }
+      .scale-box {
+        width: auto;
+        height: auto;
+        transform: none !important;
+      }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="stage" id="stage">
+      <div class="scale-box" id="scaleBox"></div>
+    </main>
+
+    <aside class="notes-drawer" id="notesDrawer">
+      <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;">
+        Teaching Notes / 研究生課堂講解備忘
+      </div>
+      <div id="notesBody"></div>
+    </aside>
+
+    <footer class="hud">
+      <div class="hud-group">
+        <button class="hud-btn" id="btnPrev">← 上一頁</button>
+        <span class="hud-counter" id="counter">01 / 12</span>
+        <button class="hud-btn" id="btnNext">下一頁 →</button>
+        <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="hud-group">
+        <span style="font-size: 12px; opacity: 0.8;">快捷鍵：← → / Space 換頁 · G 總覽 · N 筆記</span>
+        <button class="hud-btn" id="btnNotes">教學筆記 (N)</button>
+        <button class="hud-btn" id="btnOverview">總覽 (G)</button>
+        <button class="hud-btn" id="btnPrint">列印 / PDF</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="overview-modal" id="overviewModal">
+    <div style="max-width: 1440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 26px; font-weight: 800;">投影片總覽 (Slide Overview)</h2>
+      <button class="hud-btn" id="btnCloseOv">關閉 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       集中式簡報數據與文案物件 (DECK_DATA) — 修改內容與數據只需編輯此區塊
+       來源：wiki/papers/VanVaerenbergh2019-ServiceRecoveryJourney.md
+       ===================================================================== */
+    const DECK_DATA = {
+      meta: {
+        paperCite: "Van Vaerenbergh, Varga, De Keyser, & Orsingher (2019)",
+        journal: "Journal of Service Research, 22(2), 103–119",
+        wikiSource: "wiki/papers/VanVaerenbergh2019-ServiceRecoveryJourney.md",
+        audience: "研究生專題導讀"
+      },
+      crisisMetrics: [
+        { tag: "CCMC 2017 · 問題發生率", value: "56%", desc: "美國家庭過去 12 個月內經歷過至少一次產品或服務失誤", tone: "bg-tangerine" },
+        { tag: "CCMC 2017 · 完全滿意率", value: "~20%", desc: "經歷失誤後，僅約五分之一顧客對組織補救回應感到完全滿意", tone: "bg-mustard" },
+        { tag: "CCMC 2017 · 接觸次數", value: "4.1 次", desc: "每次服務補救過程，顧客平均必須往返聯繫組織的次數", tone: "bg-sky" }
+      ],
+      literatureStats: {
+        srjPhases: [
+          { label: "Prerecovery 補救前", pct: 4.8, tone: "var(--tangerine)" },
+          { label: "Recovery 補救中", pct: 96.9, tone: "var(--sky)" },
+          { label: "Postrecovery 補救後", pct: 7.0, tone: "var(--mustard-yellow)" }
+        ],
+        regularPhases: [
+          { label: "Prepurchase 購前", pct: 1.0, tone: "var(--red-passion)" },
+          { label: "Purchase 購中", pct: 54.0, tone: "var(--tea)" },
+          { label: "Postpurchase 購後", pct: 20.0, tone: "var(--lavender)" },
+          { label: "無法辨識階段", pct: 25.0, tone: "var(--pink-quartz)" }
+        ],
+        industries: [
+          { label: "餐廳 Restaurants", pct: 23.5, tone: "var(--sky)" },
+          { label: "飯店 Hotels", pct: 19.6, tone: "var(--sky)" },
+          { label: "實體與線上零售", pct: 18.3, tone: "var(--sky)" },
+          { label: "航空 Airlines", pct: 10.4, tone: "var(--sky)" }
+        ],
+        methods: [
+          { label: "情境實驗 Scenario", pct: 55.7, tone: "var(--mustard-yellow)" },
+          { label: "回溯問卷 Survey", pct: 38.7, tone: "var(--tangerine)" },
+          { label: "其他方法（約）", pct: 5.6, tone: "var(--lavender)" }
+        ]
+      },
+      matrix: {
+        compensation: {
+          pre: [],
+          rec: [
+            { name: "Apology 道歉", pct: "53.3%" },
+            { name: "Immediate monetary 即時金錢", pct: "43.9%" },
+            { name: "Delayed monetary 延遲金錢/券", pct: "40.0%" },
+            { name: "New/reperformed service 重作服務", pct: "24.3%" },
+            { name: "New/replacement goods 更換商品", pct: "13.0%" }
+          ],
+          post: []
+        },
+        employee: {
+          pre: [],
+          rec: [
+            { name: "Justification 正當化解釋", pct: "25.7%" },
+            { name: "Courtesy 禮貌尊重", pct: "16.1%" },
+            { name: "Empathy 同理心", pct: "12.2%" },
+            { name: "Effort 解決努力", pct: "11.3%" },
+            { name: "Excuse 外部推託", pct: "10.0%" },
+            { name: "Willingness to listen 傾聽", pct: "8.7%" },
+            { name: "Credibility feedback 可信度回饋", pct: "7.8%" },
+            { name: "Referential account 向下比較", pct: "3.5%" }
+          ],
+          post: []
+        },
+        procedures: {
+          pre: [
+            { name: "Facilitation 抱怨管道便利性", pct: "14.3%" },
+            { name: "Initiation 主動啟動補救", pct: "2.6%" }
+          ],
+          rec: [
+            { name: "Recovery time 補救時間", pct: "20.4%" },
+            { name: "Customer participation 顧客參與", pct: "10.0%" },
+            { name: "Employee empowerment 員工授權", pct: "4.8%" },
+            { name: "Flexibility 彈性個案處理", pct: "3.0%" }
+          ],
+          post: [
+            { name: "Follow-up 事後追蹤", pct: "3.9%" },
+            { name: "Process recovery comm. 流程改善溝通", pct: "2.6%" }
+          ]
+        }
+      },
+      notes: [
+        "開場建議提問研究生：『如果你遇過一次糟糕的消費體驗，企業道歉賠款的那一瞬間，整件事就結束了嗎？』藉此破除單點補救迷思，導入 SRJ 時間維度。",
+        "用 CCMC (2017) 數據破題（56% 遇問題、僅 ~20% 完全滿意、平均 4.1 次接觸），對比 Morgeson et al. (2018) 發現：抱怨處理對忠誠度影響上升，企業卻仍視其為成本。",
+        "說明理論嫁接邏輯：作者借用 Lemon & Verhoef (2016) 的常態顧客旅程三階段，指出服務失誤可在任一階段觸發獨立但與之互動的 SRJ（Miller et al. 2000）。",
+        "強調兩大重點：Prerecovery 時間長短差異極大（打翻飲料為瞬間 vs. 停電數小時），以及 Postrecovery 雙向分岔。特別提醒 Note 3：SRP 不可當作主動策略。",
+        "對應論文 p.105 核心段落：SRJ 會以暫時中斷、放棄旅程、平行延續三種方式影響常態旅程，且沒有單一標準 SRJ。",
+        "這張統計圖是研究生寫論文 Motivation 的黃金數據庫：96.9% 研究擠在 Recovery，四大產業佔 71.8%，購前失誤僅 1%。",
+        "對應 Figure 1 與 Table 1。註明 Table 1 的 Facilitation (14.3%) 為全體 230 篇編碼出現率，而真正研究 Prerecovery 階段行動的論文僅佔 4.8%。",
+        "四條實證規律皆為高價值邊界條件：尤其注意 Follow-up 與 Process recovery communication 的適用對象正好相反。",
+        "整篇論文的理論高潮：用「航班取消」對照 Exchange Theories（資源對等）與 Goal Theory（目標受阻與目標異質性）。",
+        "Table 2 的選題金礦：特別適合碩博士生結合生成式 AI、科技自助服務與多階段追蹤設計實驗。",
+        "論文第 112–114 頁提出的方法論升級清單：引導學生跳脫單純 2×2 餐旅情境實驗與感知問卷。",
+        "收斂管理意涵 3C 原則（Consistency, Connectivity, Context-sensitivity），並帶出兩題 Seminar 課堂討論。"
+      ]
+    };
+
+    /* =====================================================================
+       投影片渲染引擎（12 頁編輯式幾何排版）
+       ===================================================================== */
+    function renderAllSlides() {
+      const box = document.getElementById("scaleBox");
+
+      const barGroupHtml = (items) => items.map((it) => `
+        <div class="bar-row">
+          <div class="bar-row-label">${it.label}</div>
+          <div class="bar-rail">
+            <div class="bar-meter" style="width:${it.pct}%; background:${it.tone};"></div>
+          </div>
+          <div class="bar-pct">${it.pct.toFixed(1)}%</div>
+        </div>
+      `).join("");
+
+      const chipHtml = (list, extraClass = "") => {
+        if (!list.length) return `<span style="opacity:0.45; font-size:14px;">— 文獻空白（尚待未來研究填補）</span>`;
+        return `<div class="item-chips">${list.map((c) => `
+          <span class="m-chip ${extraClass}" data-phase="${extraClass.includes('pre') ? 'pre' : extraClass.includes('post') ? 'post' : 'rec'}" data-cat="${c.cat}">
+            ${c.name} <span class="pct">${c.pct}</span>
+          </span>`).join("")}</div>`;
+      };
+
+      const preComp = DECK_DATA.matrix.compensation.pre.map((x) => ({ ...x, cat: "comp" }));
+      const recComp = DECK_DATA.matrix.compensation.rec.map((x) => ({ ...x, cat: "comp" }));
+      const postComp = DECK_DATA.matrix.compensation.post.map((x) => ({ ...x, cat: "comp" }));
+      const recEmp = DECK_DATA.matrix.employee.rec.map((x) => ({ ...x, cat: "emp" }));
+      const preProc = DECK_DATA.matrix.procedures.pre.map((x) => ({ ...x, cat: "proc" }));
+      const recProc = DECK_DATA.matrix.procedures.rec.map((x) => ({ ...x, cat: "proc" }));
+      const postProc = DECK_DATA.matrix.procedures.post.map((x) => ({ ...x, cat: "proc" }));
+
+      box.innerHTML = `
+        <!-- SLIDE 1: Poster Cover (Ref 5) -->
+        <section class="slide theme-tea active" data-title="服務補救旅程：概念化與文獻統合">
+          <div class="poster-grid">
+            <div>
+              <div class="poster-pill">
+                <span class="ed-dot dot-mustard"></span>
+                <span>${DECK_DATA.meta.audience} · SERVICE RECOVERY LLM WIKI</span>
+              </div>
+              <h1 class="poster-h1">服務補救旅程<br />概念化與研究議程</h1>
+              <div class="poster-en" style="color: var(--sky);">The Service Recovery Journey: Conceptualization, Integration, and Directions for Future Research</div>
+              <div class="poster-quote">
+                服務補救不是「客人抱怨、企業賠償」的單點事件，而是一段由 <b>Prerecovery（補救前）</b>、<b>Recovery（補救中）</b> 與 <b>Postrecovery（補救後）</b> 構成的動態體驗旅程。過去 <b>96.9%</b> 的研究僅聚焦於補救中，忽略前後階段與常態顧客旅程的交互影響。
+              </div>
+            </div>
+            <div class="poster-symbol-wrap">
+              <svg viewBox="0 0 360 440" width="340" height="415" aria-label="Service Recovery Journey Poster Motif">
+                <circle cx="180" cy="180" r="142" fill="none" stroke="var(--seashell)" stroke-width="2" stroke-dasharray="6 8" />
+                <circle cx="180" cy="180" r="102" fill="var(--mustard-yellow)" />
+                <text x="180" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-size="68" font-weight="900" fill="var(--muted-black)">SRJ</text>
+                <circle cx="58" cy="112" r="14" fill="var(--tangerine)" />
+                <circle cx="302" cy="112" r="14" fill="var(--sky)" />
+                <circle cx="180" cy="322" r="14" fill="var(--pink-quartz)" />
+                <line x1="60" y1="380" x2="300" y2="380" stroke="var(--pink-quartz)" stroke-width="3" />
+                <text x="180" y="410" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" letter-spacing="3" fill="var(--seashell)">230 ARTICLES · 21 RESPONSES</text>
+              </svg>
+            </div>
+          </div>
+          <div class="cover-meta-bar">
+            <div><span class="meta-label">Authors</span>${DECK_DATA.meta.paperCite}</div>
+            <div><span class="meta-label">Publication</span>${DECK_DATA.meta.journal}</div>
+            <div><span class="meta-label">Wiki Source</span>${DECK_DATA.meta.wikiSource}</div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2: Dark Metrics (Ref 7) -->
+        <section class="slide theme-dark" data-title="研究痛點：為何補救常失敗？">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tangerine"></span>01 / RESEARCH MOTIVATION</div>
+              <h2 class="ed-title">投入大量補救資源，為何顧客依然不滿意？</h2>
+            </div>
+            <div class="ed-page-tag">02 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="dark-kpi-row">
+              ${DECK_DATA.crisisMetrics.map((m) => `
+                <div class="kpi-block ${m.tone}">
+                  <span class="kpi-capsule">${m.tag}</span>
+                  <div>
+                    <div class="kpi-mega">${m.value}</div>
+                    <div class="kpi-desc">${m.desc}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+            <div class="split-editorial">
+              <div class="dark-outline-panel">
+                <span class="panel-tag-dark" style="border-color: var(--red-passion); color: var(--pink-quartz);">實務迷思 · COST CENTER</span>
+                <h3 style="font-size: 22px; font-weight: 800;">把服務補救視為「必要之惡」與純粹成本</h3>
+                <ul class="ed-list">
+                  <li>組織過度追求效率指標（KPI），以廉價自動化取代能創造價值的員工互動（Davidow 2015, 2018）。</li>
+                  <li><b>矛盾現象</b>：Morgeson et al. (2018) 十年縱貫研究證實，抱怨處理效能對顧客忠誠度的影響力近年顯著上升。</li>
+                </ul>
+              </div>
+              <div class="dark-outline-panel">
+                <span class="panel-tag-dark" style="border-color: var(--sky); color: var(--sky);">學術盲點 · STATIC VIEW</span>
+                <h3 style="font-size: 22px; font-weight: 800;">靜態、單點交易的離散視角</h3>
+                <ul class="ed-list">
+                  <li>既有研究多將組織回應視為單一時間點的離散行動（Goldstein et al. 2002），忽略跨越多次接觸的時間動態性。</li>
+                  <li><b>本文解方</b>：融合 Customer Experience 文獻，將補救重構為 <b>Service Recovery Journey (SRJ)</b>。</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 103–104, 108, 114–115</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: Paradigm Shift (Ref 3 Asymmetric + Ref 1 Fine Arcs) -->
+        <section class="slide theme-light" data-title="典範轉移：從單點事件到 SRJ">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tea"></span>02 / CONCEPTUALIZATION</div>
+              <h2 class="ed-title">典範轉移：從「購後單點事件」走向「獨立補救旅程」</h2>
+            </div>
+            <div class="ed-page-tag">03 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="asym-layout">
+              <div class="asym-col">
+                <div class="flat-box">
+                  <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; margin-bottom: 8px;">LEGACY PARADIGM · 傳統靜態觀</div>
+                  <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 10px;">把補救硬塞進「購後階段」</h3>
+                  <ul class="ed-list">
+                    <li>將服務補救視為常態旅程 Postpurchase 中的單一插曲（Voorhees et al. 2017）。</li>
+                    <li>僅測量「單次補償 → 當下滿意度」快照，忽略接觸點之間的前後相依性。</li>
+                  </ul>
+                </div>
+                <div class="flat-box-tea">
+                  <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--mustard-yellow); margin-bottom: 8px;">NEW PARADIGM · 本文 SRJ 框架</div>
+                  <h3 style="font-size: 21px; font-weight: 800; margin-bottom: 10px;">失誤觸發的動態三階段旅程</h3>
+                  <ul class="ed-list">
+                    <li>失誤可發生於購前（網頁掛掉）、購中（班機延誤）或購後（溝通不良）。</li>
+                    <li>一旦失誤發生，即啟動一條獨立且與常態旅程互動的 <b>SRJ</b>（Miller et al. 2000）。</li>
+                  </ul>
+                </div>
+              </div>
+              <div style="border: 1.5px solid var(--muted-black); padding: 24px 28px; display: flex; flex-direction: column; justify-content: space-between;">
+                <div style="display: flex; justify-content: space-between; align-items: center;">
+                  <span style="font-family: var(--font-en); font-size: 13px; font-weight: 800; letter-spacing: 0.08em;">FIG. 1 · DUAL-JOURNEY ARCHITECTURE</span>
+                  <span style="background: var(--mustard-yellow); padding: 4px 12px; border-radius: var(--radius-pill); font-size: 12px; font-weight: 700;">Lemon &amp; Verhoef (2016) 延伸</span>
+                </div>
+                <svg viewBox="0 0 760 440" width="100%" height="auto" aria-label="Regular Journey branching into SRJ">
+                  <!-- Regular Journey Arc / Line -->
+                  <line x1="40" y1="88" x2="720" y2="88" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <circle cx="110" cy="88" r="12" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2" />
+                  <circle cx="380" cy="88" r="12" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2" />
+                  <circle cx="650" cy="88" r="12" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2" />
+                  <text x="110" y="54" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Prepurchase (1%)</text>
+                  <text x="380" y="54" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Purchase (54%)</text>
+                  <text x="650" y="54" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Postpurchase (20%)</text>
+                  <text x="380" y="122" text-anchor="middle" font-size="13" font-weight="600" fill="var(--muted-black)">Regular Customer Journey（常態顧客旅程）</text>
+
+                  <!-- Curved Deviation Arc -->
+                  <path d="M 270 88 C 270 185, 130 180, 130 255" fill="none" stroke="var(--red-passion)" stroke-width="3" />
+                  <rect x="200" y="156" width="190" height="32" rx="16" fill="var(--muted-black)" />
+                  <text x="295" y="177" text-anchor="middle" font-size="14" font-weight="800" fill="var(--tangerine)">Service Failure 發生</text>
+
+                  <!-- SRJ 3 Nodes & Fine Arcs -->
+                  <line x1="130" y1="280" x2="630" y2="280" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <circle cx="130" cy="280" r="24" fill="var(--tangerine)" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <text x="130" y="286" text-anchor="middle" font-family="Arial" font-size="15" font-weight="900" fill="var(--muted-black)">01</text>
+                  <text x="130" y="330" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Prerecovery</text>
+                  <text x="130" y="352" text-anchor="middle" font-size="13" fill="var(--muted-black)">察覺失誤 → 首次接觸前</text>
+
+                  <circle cx="380" cy="280" r="24" fill="var(--tea)" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <text x="380" y="286" text-anchor="middle" font-family="Arial" font-size="15" font-weight="900" fill="var(--seashell)">02</text>
+                  <text x="380" y="330" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Recovery</text>
+                  <text x="380" y="352" text-anchor="middle" font-size="13" fill="var(--muted-black)">接觸互動 → 解決或放棄</text>
+
+                  <circle cx="630" cy="280" r="24" fill="var(--lavender)" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <text x="630" y="286" text-anchor="middle" font-family="Arial" font-size="15" font-weight="900" fill="var(--muted-black)">03</text>
+                  <text x="630" y="330" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Postrecovery</text>
+                  <text x="630" y="352" text-anchor="middle" font-size="13" fill="var(--muted-black)">經驗評價 → 留存或雙重偏離</text>
+
+                  <!-- Return Arc -->
+                  <path d="M 630 255 C 630 185, 650 165, 650 100" fill="none" stroke="var(--tea)" stroke-width="2.5" stroke-dasharray="5 5" />
+                  <text x="664" y="184" font-size="13" font-weight="700" fill="var(--tea)">滿意則回歸常態旅程</text>
+                  <path d="M 630 304 C 630 415, 130 415, 130 304" fill="none" stroke="var(--red-passion)" stroke-width="2" stroke-dasharray="4 4" />
+                  <text x="380" y="408" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--muted-black)">失敗則導致 Double Deviation，甚至重啟新一輪 SRJ</text>
+                </svg>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 104–105, 107, 111</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 4: Three Phases & Braces (Ref 2) -->
+        <section class="slide theme-light" data-title="SRJ 三階段顧客心理與行為分岔">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>03 / THREE PHASES OF SRJ</div>
+              <h2 class="ed-title">補救前、中、後的心理機制與結果分岔</h2>
+            </div>
+            <div class="ed-page-tag">04 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="phase-grid">
+              <div class="phase-col phase-pre">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span class="phase-num">01</span>
+                  <span style="background: var(--tangerine); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">Prerecovery 補救前</span>
+                </div>
+                <p style="font-size: 15.5px; font-weight: 700;">時間跨度：察覺失誤 ↔ 首次與組織互動</p>
+                <svg viewBox="0 0 380 44" width="100%" height="36" aria-hidden="true">
+                  <path d="M 10 8 Q 10 24 30 24 L 175 24 Q 190 24 190 38 Q 190 24 205 24 L 350 24 Q 370 24 370 8" fill="none" stroke="var(--tangerine)" stroke-width="2.5" />
+                </svg>
+                <ul class="ed-list">
+                  <li>長短差異極大：服務員打翻飲料為<b>瞬間</b>；社區停電則長達數小時。</li>
+                  <li>經認知評估後產生焦慮、憤怒（Ozgen &amp; Kurt 2012），啟動因應反應（Coping）。</li>
+                  <li><b>關鍵作用</b>：搜尋聯絡資訊、向親友傾訴或上網抱怨，同時形成<b>補救期望</b>。</li>
+                </ul>
+              </div>
+
+              <div class="phase-col phase-rec">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span class="phase-num">02</span>
+                  <span style="background: var(--tea); color: var(--seashell); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">Recovery 補救中</span>
+                </div>
+                <p style="font-size: 15.5px; font-weight: 700;">時間跨度：首次接觸 ↔ 滿意解決或放棄</p>
+                <svg viewBox="0 0 380 44" width="100%" height="36" aria-hidden="true">
+                  <path d="M 10 8 Q 10 24 30 24 L 175 24 Q 190 24 190 38 Q 190 24 205 24 L 350 24 Q 370 24 370 8" fill="none" stroke="var(--tea)" stroke-width="2.5" />
+                </svg>
+                <ul class="ed-list">
+                  <li>向組織傾訴情緒困擾（Gelbrich 2010），追問失誤原因進行歸因（Van Vaerenbergh et al. 2014）。</li>
+                  <li>說明失誤如何阻礙原本目標，並要求提出解決方案。</li>
+                  <li>雙方進入密集互動期，是 <b>96.9%</b> 既有研究的集中地。</li>
+                </ul>
+              </div>
+
+              <div class="phase-col phase-post">
+                <div style="display:flex; justify-content:space-between; align-items:baseline;">
+                  <span class="phase-num">03</span>
+                  <span style="background: var(--lavender); padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;">Postrecovery 補救後</span>
+                </div>
+                <p style="font-size: 15.5px; font-weight: 700;">時間跨度：補救結束 ↔ 記憶長期留存</p>
+                <svg viewBox="0 0 380 44" width="100%" height="36" aria-hidden="true">
+                  <path d="M 10 8 Q 10 24 30 24 L 175 24 Q 190 24 190 38 Q 190 24 205 24 L 350 24 Q 370 24 370 8" fill="none" stroke="var(--lavender)" stroke-width="2.5" />
+                </svg>
+                <p style="font-size: 15px; line-height:1.48;">取決於經驗留存度（Strizhakova et al. 2012），走向兩條分岔：</p>
+                <div class="fork-box">
+                  <div class="fork-ok">
+                    <div style="font-weight:800; font-size:15px; margin-bottom:4px;">正向分岔</div>
+                    <div style="font-size:13.5px; line-height:1.45;">感到被重視，恢復常態旅程；少數出現 <b>SRP</b>。</div>
+                  </div>
+                  <div class="fork-bad">
+                    <div style="font-weight:800; font-size:15px; color: var(--red-passion); margin-bottom:4px;">Double Deviation</div>
+                    <div style="font-size:13.5px; line-height:1.45;">引發顧客暴怒 (Rage)，甚至<b>重啟 SRJ</b>。</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="caution-strip">
+              <span class="caution-badge">NOTE 3 警示</span>
+              <span><b>不要神話「服務補救悖論 (SRP)」</b>：作者明確警告不應把 SRP 當作主動策略，因它只影響「有向企業抱怨」的少數顧客，且即使補救看似成功，顧客信任仍未必完全恢復（Basso &amp; Pizzutti 2016）。</span>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 104–105, 110, 116 (Notes 1–3)</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 5: 3 Ways SRJ Affects Regular Journey (Ref 1 Fine Arcs & Circular Nodes) -->
+        <section class="slide theme-light" data-title="SRJ 與常態旅程的三種互動路徑">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-sky"></span>04 / INTERRELATIONSHIPS</div>
+              <h2 class="ed-title">SRJ 如何影響常態顧客旅程？三種結構路徑</h2>
+            </div>
+            <div class="ed-page-tag">05 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="track-rows">
+              <div class="track-row">
+                <div>
+                  <span style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em;">PATH 01 · TEMPORARY HALT</span>
+                  <h3 style="font-size:22px; font-weight:800; margin-top:4px;">暫時中斷常態旅程</h3>
+                </div>
+                <svg viewBox="0 0 560 76" width="100%" height="70" aria-label="Temporary halt trajectory">
+                  <line x1="20" y1="38" x2="170" y2="38" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <circle cx="170" cy="38" r="10" fill="var(--red-passion)" />
+                  <path d="M 170 38 C 220 10, 320 10, 370 38" fill="none" stroke="var(--tangerine)" stroke-width="3" />
+                  <line x1="170" y1="38" x2="370" y2="38" stroke="var(--line-on-light)" stroke-width="2" stroke-dasharray="6 6" />
+                  <circle cx="370" cy="38" r="10" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2" />
+                  <line x1="370" y1="38" x2="530" y2="38" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <text x="270" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">常態旅程暫停，等待 SRJ 修復後接續</text>
+                </svg>
+                <div style="font-size:15.5px; line-height:1.5;"><b>案例</b>：網路服務斷線，顧客必須停下手邊工作直到電信商修復連線。</div>
+              </div>
+
+              <div class="track-row">
+                <div>
+                  <span style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em;">PATH 02 · ABANDONMENT</span>
+                  <h3 style="font-size:22px; font-weight:800; margin-top:4px; color:var(--red-passion);">放棄常態旅程</h3>
+                </div>
+                <svg viewBox="0 0 560 76" width="100%" height="70" aria-label="Abandonment trajectory">
+                  <line x1="20" y1="38" x2="210" y2="38" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <circle cx="210" cy="38" r="11" fill="var(--red-passion)" />
+                  <line x1="210" y1="38" x2="520" y2="38" stroke="var(--line-on-light)" stroke-width="2" stroke-dasharray="4 8" />
+                  <path d="M 210 38 L 285 62" stroke="var(--red-passion)" stroke-width="3" />
+                  <line x1="278" y1="54" x2="294" y2="70" stroke="var(--red-passion)" stroke-width="2.5" />
+                  <line x1="294" y1="54" x2="278" y2="70" stroke="var(--red-passion)" stroke-width="2.5" />
+                  <text x="395" y="28" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--muted-black)">原訂常態旅程提前終止</text>
+                </svg>
+                <div style="font-size:15.5px; line-height:1.5;"><b>案例</b>：飯店冷氣系統故障無法修復，房客決定直接退房、提早結束住宿。</div>
+              </div>
+
+              <div class="track-row">
+                <div>
+                  <span style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em; color:var(--tea);">PATH 03 · PARALLEL &amp; CONTINUING</span>
+                  <h3 style="font-size:22px; font-weight:800; margin-top:4px;">平行運作且延續</h3>
+                </div>
+                <svg viewBox="0 0 560 76" width="100%" height="70" aria-label="Parallel and continuing trajectory">
+                  <line x1="20" y1="24" x2="390" y2="24" stroke="var(--muted-black)" stroke-width="2.5" />
+                  <circle cx="390" cy="24" r="8" fill="var(--muted-black)" />
+                  <circle cx="140" cy="24" r="9" fill="var(--red-passion)" />
+                  <path d="M 140 24 C 160 54, 190 54, 230 54 L 520 54" fill="none" stroke="var(--tea)" stroke-width="3" />
+                  <circle cx="520" cy="54" r="9" fill="var(--tea)" />
+                  <text x="360" y="45" text-anchor="middle" font-size="12.5" font-weight="700" fill="var(--tea)">SRJ 平行展開並延續至常態旅程結束之後</text>
+                </svg>
+                <div style="font-size:15.5px; line-height:1.5;"><b>案例</b>：一邊如期出席研討會，一邊跨日與航空公司交涉追回遺失行李。</div>
+              </div>
+            </div>
+
+            <div class="boundary-banner">
+              <div style="font-weight: 900; font-size: 19px;">沒有單一「標準 SRJ」<br /><small style="font-weight: 600; font-size: 13px;">隨失誤、顧客與組織因子動態伸縮</small></div>
+              <div style="font-size: 14.5px; line-height: 1.48;"><b>高關鍵核心失誤（如航班取消）</b>：Prerecovery 準備時間長，需組合道歉＋解釋＋補償與事後追蹤。</div>
+              <div style="font-size: 14.5px; line-height: 1.48;"><b>低嚴重過程失誤（如上菜較慢）</b>：當場即時反應，簡單道歉即結束極短的 SRJ（Smith et al. 1999）。</div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 105, 111</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 6: 230-Article Synthesis Dark Charts (Ref 7) -->
+        <section class="slide theme-dark" data-title="230 篇文獻統計：研究失衡現況">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>05 / SYNTHESIS OF 230 ARTICLES</div>
+              <h2 class="ed-title">文獻統合盤點：高度集中的四大結構性失衡</h2>
+            </div>
+            <div class="ed-page-tag">06 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="chart-grid-dark">
+              <div class="chart-card-dark">
+                <div>
+                  <span class="panel-tag-dark" style="border-color: var(--tangerine); color: var(--tangerine);">TEMPORAL SKEW · 時間維度失衡</span>
+                  <h3 style="font-size: 20px; font-weight: 800; margin: 12px 0 14px;">1. SRJ 三階段文獻覆蓋率</h3>
+                  <div class="bar-list">${barGroupHtml(DECK_DATA.literatureStats.srjPhases)}</div>
+                </div>
+                <div style="border-top: 1px solid var(--line-on-dark); padding-top: 18px;">
+                  <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px;">2. 失誤發生於常態旅程的哪個階段？</h3>
+                  <div class="bar-list">${barGroupHtml(DECK_DATA.literatureStats.regularPhases)}</div>
+                </div>
+              </div>
+
+              <div class="chart-card-dark">
+                <div>
+                  <span class="panel-tag-dark" style="border-color: var(--sky); color: var(--sky);">CONTEXT &amp; METHOD SKEW · 情境與方法偏斜</span>
+                  <h3 style="font-size: 20px; font-weight: 800; margin: 12px 0 14px;">3. 產業高度集中（四大產業合計 71.8%）</h3>
+                  <div class="bar-list">${barGroupHtml(DECK_DATA.literatureStats.industries)}</div>
+                </div>
+                <div style="border-top: 1px solid var(--line-on-dark); padding-top: 18px;">
+                  <h3 style="font-size: 20px; font-weight: 800; margin-bottom: 14px;">4. 研究方法分布（高度依賴實驗與回溯）</h3>
+                  <div class="bar-list">${barGroupHtml(DECK_DATA.literatureStats.methods)}</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 105, 108, 111, 113–114 (N = 230 journal articles)</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 7: 21 Organizational Responses Swiss Matrix -->
+        <section class="slide theme-light" data-title="21 項組織回應的二維整合矩陣">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tea"></span>06 / TWO-DIMENSIONAL FRAMEWORK</div>
+              <h2 class="ed-title">21 項組織回應選項：SRJ 階段 × 回應三分法</h2>
+            </div>
+            <div class="ed-page-tag">07 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="filter-strip" id="matrixFilters">
+              <button class="pill-btn active" data-filter="all">全部顯示 (21 項)</button>
+              <button class="pill-btn" data-filter="pre">僅突顯 Prerecovery</button>
+              <button class="pill-btn" data-filter="rec">僅突顯 Recovery</button>
+              <button class="pill-btn" data-filter="post">僅突顯 Postrecovery</button>
+              <button class="pill-btn" data-filter="comp">補償 (5)</button>
+              <button class="pill-btn" data-filter="emp">員工正向行為 (8)</button>
+              <button class="pill-btn" data-filter="proc">組織程序 (8)</button>
+            </div>
+
+            <table class="swiss-table">
+              <thead>
+                <tr>
+                  <th style="width: 210px;">回應類型 \ 階段</th>
+                  <th style="width: 22%;">Prerecovery (4.8% 論文)</th>
+                  <th style="width: 56%;">Recovery (96.9% 論文)</th>
+                  <th style="width: 22%;">Postrecovery (7.0% 論文)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th>補償<br /><span style="font-family:var(--font-en); font-size:12px; font-weight:600;">Compensation</span></th>
+                  <td>${chipHtml(preComp, "accent-pre")}</td>
+                  <td>${chipHtml(recComp)}</td>
+                  <td>${chipHtml(postComp, "accent-post")}</td>
+                </tr>
+                <tr>
+                  <th>員工正向行為<br /><span style="font-family:var(--font-en); font-size:12px; font-weight:600;">Favorable Employee Behavior</span></th>
+                  <td>${chipHtml([], "accent-pre")}</td>
+                  <td>${chipHtml(recEmp)}</td>
+                  <td>${chipHtml([], "accent-post")}</td>
+                </tr>
+                <tr>
+                  <th>組織程序<br /><span style="font-family:var(--font-en); font-size:12px; font-weight:600;">Organizational Procedures</span></th>
+                  <td>${chipHtml(preProc, "accent-pre")}</td>
+                  <td>${chipHtml(recProc)}</td>
+                  <td>${chipHtml(postProc, "accent-post")}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ed-footer">
+            <span>註：沿用 Gelbrich &amp; Roschk (2011) 三分法；百分比為 Table 1 全體 230 篇出現率（Facilitation 14.3% 為跨篇編碼總計）</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 8: Empirical Laws & Traps -->
+        <section class="slide theme-light" data-title="跨階段實證規律與反效果陷阱">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-red"></span>07 / EMPIRICAL INSIGHTS &amp; TRAPS</div>
+              <h2 class="ed-title">跨階段遞延效應與四大「反效果陷阱」</h2>
+            </div>
+            <div class="ed-page-tag">08 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="rules-grid">
+              <div class="rule-panel" style="border-top-color: var(--tea);">
+                <div>
+                  <div style="display:flex; align-items:baseline; margin-bottom:10px;">
+                    <span class="rule-num" style="color:var(--tea);">01</span>
+                    <h3 style="font-size:21px; font-weight:800;">Postrecovery 遞延條件完全相反</h3>
+                  </div>
+                  <ul class="ed-list">
+                    <li><b>Follow-up（滿意度追蹤）</b>：<b>只有</b>在 Recovery 階段已經有效解決問題時才有效（Mostafa et al. 2014）。</li>
+                    <li><b>Process recovery communication（說明流程已改善）</b>：對補救期<b>未獲滿意</b>的顧客反應反而更正向（Van Vaerenbergh et al. 2012）；重大失誤甚至影響股價異常報酬（Rasoulian et al. 2017）。</li>
+                  </ul>
+                </div>
+                <div style="font-size:13px; font-weight:700; color:var(--tea);">決策法則：滿意者做 Follow-up ｜ 不滿意者溝通流程改善</div>
+              </div>
+
+              <div class="rule-panel" style="border-top-color: var(--mustard-yellow);">
+                <div>
+                  <div style="display:flex; align-items:baseline; margin-bottom:8px;">
+                    <span class="rule-num">02</span>
+                    <h3 style="font-size:21px; font-weight:800;">補救時間的倒 U 型容忍區間</h3>
+                  </div>
+                  <div style="display:grid; grid-template-columns: 1fr 220px; gap:14px; align-items:center;">
+                    <ul class="ed-list">
+                      <li>經過無差異期後，顧客補償期望隨時間呈<b>倒 U 型</b>（先升後降；Hogreve et al. 2017）。</li>
+                      <li><b>速度陷阱</b>：制式「自動回覆 Email」跟完全「不回覆」一樣無效（Mattila et al. 2013）。</li>
+                    </ul>
+                    <svg viewBox="0 0 220 110" width="220" height="110" aria-label="Inverted U-shape curve">
+                      <line x1="20" y1="90" x2="205" y2="90" stroke="var(--muted-black)" stroke-width="1.5" />
+                      <line x1="20" y1="15" x2="20" y2="90" stroke="var(--muted-black)" stroke-width="1.5" />
+                      <path d="M 24 84 L 58 84 Q 112 8, 198 76" fill="none" stroke="var(--tangerine)" stroke-width="3.5" />
+                      <text x="112" y="105" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted-black)">Recovery Time →</text>
+                      <text x="112" y="22" text-anchor="middle" font-size="11" font-weight="700" fill="var(--muted-black)">補償期望 (倒 U 型)</text>
+                    </svg>
+                  </div>
+                </div>
+                <div style="font-size:13px; font-weight:700;">Zone of Tolerance：別用自動罐頭信敷衍速度</div>
+              </div>
+
+              <div class="rule-panel" style="border-top-color: var(--red-passion);">
+                <div>
+                  <div style="display:flex; align-items:baseline; margin-bottom:10px;">
+                    <span class="rule-num" style="color:var(--red-passion);">03</span>
+                    <h3 style="font-size:21px; font-weight:800;">給錢反遭反感：被「收買」陷阱</h3>
+                  </div>
+                  <ul class="ed-list">
+                    <li>態度粗魯且<b>沒有道歉</b>就給金錢補償，會讓顧客感到被「收買 (bought off)」（Wirtz &amp; Mattila 2004）。</li>
+                    <li>道歉＋良好員工行為＋及時重作服務（Hogreve et al. 2017），或讓顧客被傾聽（Roggeveen et al. 2012），可降低金錢索賠需求。</li>
+                  </ul>
+                </div>
+                <div style="font-size:13.5px; font-weight:700; color:var(--muted-black);">交互效應：心理補償（道歉）不可被金錢單獨取代</div>
+              </div>
+
+              <div class="rule-panel" style="border-top-color: var(--lavender);">
+                <div>
+                  <div style="display:flex; align-items:baseline; margin-bottom:10px;">
+                    <span class="rule-num">04</span>
+                    <h3 style="font-size:21px; font-weight:800;">顧客參與與彈性的隱藏前提</h3>
+                  </div>
+                  <ul class="ed-list">
+                    <li><b>Customer participation</b>：若必須由顧客自己主動發起共同補救，對滿意結果幾乎無效（Xu et al. 2014）。</li>
+                    <li><b>Flexibility</b>：個案彈性給予不同補償時，若未說明差異原因，易引發負向不公平感（Sparks &amp; McColl-Kennedy 2001）。</li>
+                  </ul>
+                </div>
+                <div style="font-size:13px; font-weight:700;">組織程序必須由企業主動引導並確保透明</div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 107–108, 112–113</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 9: Exchange vs Goal Theory (Ref 4 Giant Quote Container) -->
+        <section class="slide theme-light" data-title="理論升級：交換理論 vs. 目標理論">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-lavender"></span>08 / THEORETICAL EXTENSION</div>
+              <h2 class="ed-title">理論視角躍升：從「交換理論」到「目標理論 (Goal Theory)」</h2>
+            </div>
+            <div class="ed-page-tag">09 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="quote-stage">
+              <div class="giant-quote-box">
+                <span class="quote-glyph">“</span>
+                <p style="font-family: var(--font-quote); font-size: 25px; line-height: 1.5; font-weight: 700; margin-bottom: 18px;">
+                  引發負面情緒的往往不是服務失誤本身，而是失誤阻斷了顧客的「核心生活目標 (Goal Blockage)」。
+                </p>
+                <div style="font-size: 15px; color: var(--seashell); line-height: 1.55; border-top: 1px solid var(--line-on-dark); padding-top: 14px;">
+                  只有能協助達成目標的資源才會帶來滿意；對無助於達成目標的資源，顧客反應則是中性甚至負面的（Diener &amp; Fujita 1995）。
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:16px; justify-content:space-between;">
+                <div class="flat-box">
+                  <div style="font-weight:800; font-size:18px; margin-bottom:6px;">傳統主流：交換理論 (Exchange Theories)</div>
+                  <p style="font-size:15.5px; line-height:1.52;">涵蓋 Social Exchange / Justice Theory（Smith et al. 1999）、Resource Exchange Theory（Roschk &amp; Gelbrich 2014）與 Social Resource Theory（2017）。核心邏輯是<b>資源對等補償</b>——金錢損失補金錢、社會尊重損失補道歉。</p>
+                </div>
+                <div class="flat-box" style="background: var(--sky);">
+                  <div style="font-weight:800; font-size:18px; margin-bottom:6px;">互補新視角：目標理論 (Goal Systems Theory)</div>
+                  <p style="font-size:15.5px; line-height:1.52;">源自 Austin &amp; Vancouver (1996)、Kruglanski et al. (2002)。主張補救必須回應顧客的<b>目標異質性 (Goal Heterogeneity)</b>，而不只是對等交換原服務。</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="scenario-strip">
+              <div class="scenario-card" style="background: var(--surface-light-tint);">
+                <div style="font-family:var(--font-en); font-size:12px; font-weight:800; margin-bottom:6px;">CASE · 航班取消的標準交換補救</div>
+                <h4 style="font-size:18px; font-weight:800; margin-bottom:6px;">免費改訂下一班機</h4>
+                <p style="font-size:14.5px; line-height:1.5;">交換理論把航班視為可替換資源，但未必解決顧客真正的行程受阻。</p>
+              </div>
+              <div class="scenario-card bg-mustard">
+                <div style="font-family:var(--font-en); font-size:12px; font-weight:800; margin-bottom:6px;">GOAL A · 家庭旅遊（目標：讓家人開心）</div>
+                <h4 style="font-size:18px; font-weight:800; margin-bottom:6px;">協助目的地延住一天</h4>
+                <p style="font-size:14.5px; line-height:1.5;">改飛後假期縮水，協助延長飯店住宿或補足遊玩時間才算修復目標。</p>
+              </div>
+              <div class="scenario-card bg-pink">
+                <div style="font-family:var(--font-en); font-size:12px; font-weight:800; margin-bottom:6px;">GOAL B · 趕赴婚禮（目標：體面準時出席）</div>
+                <h4 style="font-size:18px; font-weight:800; margin-bottom:6px;">貴賓室淋浴＋直送計程車</h4>
+                <p style="font-size:14.5px; line-height:1.5;">提供商務貴賓室換裝梳洗，並代訂機場直送會場計程車，回應時間與儀容子目標。</p>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), p. 112</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 10: Future Research Agenda (Table 2) -->
+        <section class="slide theme-light" data-title="未來研究議程 (Table 2 選題金礦)">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tangerine"></span>09 / FUTURE RESEARCH AGENDA (TABLE 2)</div>
+              <h2 class="ed-title">研究生選題金礦：SRJ 四大未來研究方向</h2>
+            </div>
+            <div class="ed-page-tag">10 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="agenda-cols">
+              <div class="agenda-col" style="border-top-color: var(--tangerine);">
+                <div class="agenda-code" style="color: var(--tangerine);">PRE</div>
+                <h3 style="font-size:19px; font-weight:800;">Prerecovery 空白探索</h3>
+                <ul class="ed-list" style="font-size:15px;">
+                  <li><b>AI/ML 主動告知 (Initiation)</b>：偵測信用卡盜刷主動攔截通知，究竟增加信任還是引發恐慌？</li>
+                  <li><b>渠道落差</b>：為何電話抱怨仍以 <b>6:1</b> 勝過網路（CCMC 2017）？社群媒體是否為最終報復管道？</li>
+                  <li><b>報錯激勵</b>：給點數或遊戲化徽章鼓勵回報失誤，會否誘發投機行為？</li>
+                </ul>
+              </div>
+
+              <div class="agenda-col" style="border-top-color: var(--tea);">
+                <div class="agenda-code" style="color: var(--tea);">REC</div>
+                <h3 style="font-size:19px; font-weight:800;">Recovery 科技與程序</h3>
+                <ul class="ed-list" style="font-size:15px;">
+                  <li><b>人機無縫轉接</b>：如何設計從自助服務／AI Chatbot 到真人客服的無縫過渡？</li>
+                  <li><b>科技互動公平</b>：非真人介面如何營造 Interactional justice？</li>
+                  <li><b>資訊控制感</b>：App/網站進度條如何滿足高資訊需求顧客？</li>
+                </ul>
+              </div>
+
+              <div class="agenda-col" style="border-top-color: var(--red-passion);">
+                <div class="agenda-code" style="color: var(--red-passion);">POST</div>
+                <h3 style="font-size:19px; font-weight:800;">Postrecovery 與雙重偏離</h3>
+                <ul class="ed-list" style="font-size:15px;">
+                  <li><b>信任修復</b>：雙重偏離後的補救是否與單次失誤不同？顧客能忍受幾次 SRJ 重啟？</li>
+                  <li><b>追蹤執行者</b>：由原第一線員工追蹤，還是客服關係主管追蹤更有效？</li>
+                  <li><b>顧客共創流程改善</b>：邀請顧客參與防錯改善與試用新流程的效果？</li>
+                </ul>
+              </div>
+
+              <div class="agenda-col" style="border-top-color: var(--lavender);">
+                <div class="agenda-code" style="color: var(--lavender);">DUAL</div>
+                <h3 style="font-size:19px; font-weight:800;">雙旅程雙向互動</h3>
+                <ul class="ed-list" style="font-size:15px;">
+                  <li><b>購前失誤 (僅 1%)</b>：顧客瀏覽失敗常直接離開而不抱怨，如何以分析工具偵測挽回？</li>
+                  <li><b>SRJ 餘波效應</b>：經歷過補救的顧客，在後續接觸點是否變得更敏感或更想搶控制權？</li>
+                  <li><b>目標導向 vs. 交換導向</b>：何者獲得更高評價？</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 108–112 (Table 2)</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 11: 6 Considerations Dark Canvas (Ref 7) -->
+        <section class="slide theme-dark" data-title="提升影響力的 6 項研究設計準則">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-sky"></span>10 / IMPACTFUL RESEARCH PROGRAM</div>
+              <h2 class="ed-title">讓服務補救研究更具實務影響力的 6 項考量</h2>
+            </div>
+            <div class="ed-page-tag">11 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="six-top">
+              <div class="kpi-block bg-tangerine" style="min-height: 205px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="num-circle bg-black" style="color:var(--seashell);">1</span>
+                  <h3 style="font-size:22px; font-weight:900;">組合多種組織回應</h3>
+                </div>
+                <p style="font-size:16px; line-height:1.5; font-weight:600;">過去實驗大多僅操弄 <b>≤ 3 種</b>回應之交互作用；未來需檢驗跨階段、多項回應組合的溢出效應（Spillover effects）。</p>
+              </div>
+
+              <div class="kpi-block bg-mustard" style="min-height: 205px;">
+                <div style="display:flex; align-items:center; gap:12px;">
+                  <span class="num-circle bg-black" style="color:var(--seashell);">2</span>
+                  <h3 style="font-size:22px; font-weight:900;">納入情境與文化異質性</h3>
+                </div>
+                <p style="font-size:16px; line-height:1.5; font-weight:600;">納入<b>產業競爭度</b>（Morgeson et al. 2018：金融業影響大於零售業）與<b>跨文化價值</b>差異，避免假設單一最佳實務全球適用。</p>
+              </div>
+            </div>
+
+            <div class="six-bottom">
+              <div class="dark-outline-panel" style="padding:20px 22px;">
+                <span class="num-circle bg-sky">3</span>
+                <h3 style="font-size:18px; font-weight:800;">行為與財務指標</h3>
+                <p style="font-size:14.5px; line-height:1.52;">超越感知滿意度與意圖；採用流失率、CLV、異常股價報酬與 Return on Recovery Investment。</p>
+              </div>
+              <div class="dark-outline-panel" style="padding:20px 22px;">
+                <span class="num-circle bg-pink">4</span>
+                <h3 style="font-size:18px; font-weight:800;">多方複雜服務網絡</h3>
+                <p style="font-size:14.5px; line-height:1.52;">轉向共享經濟、醫療等 Multiactor 網絡，探討責任歸屬不清時的錯誤歸因（Tax et al. 2013）。</p>
+              </div>
+              <div class="dark-outline-panel" style="padding:20px 22px;">
+                <span class="num-circle bg-lavender">5</span>
+                <h3 style="font-size:18px; font-weight:800;">組織與員工視角</h3>
+                <p style="font-size:14.5px; line-height:1.52;">以組織／員工為分析單位，回答為何大量企業仍無法讓顧客順利走完 SRJ（KPI 偏重效率）。</p>
+              </div>
+              <div class="dark-outline-panel" style="padding:20px 22px;">
+                <span class="num-circle bg-tea" style="color:var(--seashell);">6</span>
+                <h3 style="font-size:18px; font-weight:800;">研究方法創新</h3>
+                <p style="font-size:14.5px; line-height:1.52;">導入訪談、Laddering、Conjoint、文字探勘、神經科學、IoT/ML 預測與行動日記（Mobile diaries）。</p>
+              </div>
+            </div>
+
+            <div style="border: 1px solid var(--sky); border-radius: var(--radius-pill); padding: 12px 24px; font-size: 15px; display:flex; justify-content:space-between; align-items:center;">
+              <span><b>研究生自我檢核</b>：我的論文設計是否還停留在「單純情境實驗 × 感知問卷」？能否納入多階段追蹤或真實行為指標？</span>
+              <span style="font-family:var(--font-en); font-weight:800; color:var(--sky);">CHECKLIST</span>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Van Vaerenbergh et al. (2019), pp. 112–114</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 12: Closing 3C & Seminar Discussion (Ref 4 & 5) -->
+        <section class="slide theme-tea" data-title="管理意涵 3C 原則與課堂討論">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>11 / MANAGERIAL IMPLICATIONS &amp; SEMINAR</div>
+              <h2 class="ed-title">SRJ 系統設計三大原則與研究生課堂討論</h2>
+            </div>
+            <div class="ed-page-tag">12 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="closing-grid">
+              <div style="display:flex; flex-direction:column; gap:16px; justify-content:space-between;">
+                <div style="background: var(--seashell); color: var(--muted-black); padding: 20px 24px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em;">01 · CONSISTENCY</div>
+                  <h3 style="font-size:21px; font-weight:800; margin:4px 0;">跨階段與跨接觸點一致性</h3>
+                  <p style="font-size:15px; line-height:1.5;">確保 4.1 次平均接觸中每位成員給予一致承諾，不互相推諉或前後矛盾（Homburg et al. 2017）。</p>
+                </div>
+                <div style="background: var(--sky); color: var(--muted-black); padding: 20px 24px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em;">02 · CONNECTIVITY</div>
+                  <h3 style="font-size:21px; font-weight:800; margin:4px 0;">打破孤島的流暢連通性</h3>
+                  <p style="font-size:15px; line-height:1.5;">整合自助 App、客服中心與外勤人員資訊，杜絕「顧客還在補救中卻收到促銷廣告」的斷裂。</p>
+                </div>
+                <div style="background: var(--mustard-yellow); color: var(--muted-black); padding: 20px 24px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800; letter-spacing:0.08em;">03 · CONTEXT-SENSITIVITY</div>
+                  <h3 style="font-size:21px; font-weight:800; margin:4px 0;">依顧客目標客製的情境敏感度</h3>
+                  <p style="font-size:15px; line-height:1.5;">結合員工授權與 AI 情境資訊（位置、歷史購買、情緒狀態），動態調整最適補救方案（Hyken 2017）。</p>
+                </div>
+              </div>
+
+              <div class="bracket-panel">
+                <div>
+                  <span style="background: var(--pink-quartz); color: var(--muted-black); padding: 5px 14px; border-radius: var(--radius-pill); font-size: 12.5px; font-weight: 800;">SEMINAR DISCUSSION PROMPTS</span>
+                  <h3 style="font-size: 28px; font-weight: 900; margin: 18px 0 20px;">課堂延伸思辨提問</h3>
+                  <div style="display:flex; flex-direction:column; gap:20px;">
+                    <div style="border-top: 1px solid var(--line-on-dark); padding-top: 16px;">
+                      <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">QUESTION 01 · AI × PRERECOVERY</div>
+                      <p style="font-size:17px; line-height:1.58;">在生成式 AI 與即時情緒辨識普及的今日，企業於顧客尚未察覺或尚未抱怨前主動啟動補救（Initiation），在哪些情境能提升信任、哪些情境反而引發隱私不安？</p>
+                    </div>
+                    <div style="border-top: 1px solid var(--line-on-dark); padding-top: 16px;">
+                      <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">QUESTION 02 · GOAL THEORY EXPERIMENT</div>
+                      <p style="font-size:17px; line-height:1.58;">如果要設計一個「交換導向 vs. 目標導向」補救策略的對照實驗，你會如何操弄不同顧客的 Goal Heterogeneity，並加入哪種真實行為指標？</p>
+                    </div>
+                  </div>
+                </div>
+                <div style="font-size: 13.5px; opacity: 0.85; border-top: 1px solid var(--line-on-dark); padding-top: 14px;">
+                  待下一篇論文匯入 Wiki 後，將自動建置跨篇概念頁並同步更新此教學簡報。
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源知識庫：${DECK_DATA.meta.wikiSource}</span>
+            <span>END OF DECK · 12 / 12</span>
+          </div>
+        </section>
+      `;
+    }
+
+    /* =====================================================================
+       等比例畫布縮放與互動控制
+       ===================================================================== */
+    function initPresentation() {
+      renderAllSlides();
+
+      const stage = document.getElementById("stage");
+      const scaleBox = document.getElementById("scaleBox");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesBody = document.getElementById("notesBody");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnPrint = document.getElementById("btnPrint");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnCloseOv = document.getElementById("btnCloseOv");
+
+      function fitCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const scale = Math.min((rect.width - 24) / 1600, (rect.height - 24) / 900, 1.25);
+        scaleBox.style.transform = `scale(${Math.max(scale, 0.2)})`;
+      }
+
+      const pad = (n) => String(n).padStart(2, "0");
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        current = idx;
+        slides.forEach((s, i) => s.classList.toggle("active", i === current));
+        counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesBody.textContent = DECK_DATA.notes[current] || "";
+        Array.from(overviewGrid.children).forEach((card, i) =>
+          card.classList.toggle("current", i === current)
+        );
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const card = document.createElement("div");
+          card.className = "ov-card" + (i === current ? " current" : "");
+          card.innerHTML = `
+            <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; margin-bottom: 6px;">SLIDE ${pad(i + 1)}</div>
+            <div style="font-size: 16px; font-weight: 800; margin-bottom: 6px;">${s.dataset.title || ""}</div>
+            <div style="font-size: 13px; line-height: 1.45; opacity: 0.85;">${(DECK_DATA.notes[i] || "").slice(0, 62)}...</div>
+          `;
+          card.addEventListener("click", () => {
+            goTo(i);
+            overviewModal.classList.remove("open");
+            btnOverview.classList.remove("active");
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      btnPrev.addEventListener("click", () => goTo(current - 1));
+      btnNext.addEventListener("click", () => goTo(current + 1));
+      btnPrint.addEventListener("click", () => window.print());
+
+      btnNotes.addEventListener("click", () => {
+        const open = notesDrawer.classList.toggle("open");
+        btnNotes.classList.toggle("active", open);
+        requestAnimationFrame(fitCanvas);
+      });
+
+      btnOverview.addEventListener("click", () => {
+        const open = overviewModal.classList.toggle("open");
+        btnOverview.classList.toggle("active", open);
+      });
+
+      btnCloseOv.addEventListener("click", () => {
+        overviewModal.classList.remove("open");
+        btnOverview.classList.remove("active");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          const open = overviewModal.classList.toggle("open");
+          btnOverview.classList.toggle("active", open);
+        } else if (e.key === "n" || e.key === "N") {
+          const open = notesDrawer.classList.toggle("open");
+          btnNotes.classList.toggle("active", open);
+          requestAnimationFrame(fitCanvas);
+        } else if (e.key === "Escape") {
+          overviewModal.classList.remove("open");
+          btnOverview.classList.remove("active");
+        }
+      });
+
+      // Slide 7 Interactive Matrix Filter
+      const filterBtns = document.querySelectorAll("#matrixFilters .pill-btn");
+      const chips = document.querySelectorAll(".swiss-table .m-chip");
+      filterBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          filterBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const f = btn.dataset.filter;
+          chips.forEach((chip) => {
+            if (f === "all") {
+              chip.classList.remove("dimmed");
+            } else if (f === "pre" || f === "rec" || f === "post") {
+              chip.classList.toggle("dimmed", chip.dataset.phase !== f);
+            } else {
+              chip.classList.toggle("dimmed", chip.dataset.cat !== f);
+            }
+          });
+        });
+      });
+
+      buildOverview();
+      goTo(0);
+      window.addEventListener("resize", fitCanvas);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCanvas);
+      } else {
+        fitCanvas();
+      }
+    }
+
+    initPresentation();
+  </script>
+</body>
+</html>

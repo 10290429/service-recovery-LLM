@@ -1,0 +1,1128 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>補救要補對地方 (Smith, Bolton & Wagner, 1999) — 研究生教學簡報</title>
+  <style>
+    :root {
+      /* === 唯一核准九色編輯色庫 === */
+      --muted-black: #1D1D1B;
+      --seashell: #EAE4DA;
+      --lavender: #808BC5;
+      --tea: #245E55;
+      --pink-quartz: #EAA7C7;
+      --tangerine: #ED773C;
+      --mustard-yellow: #EAC119;
+      --sky: #9ED6DF;
+      --red-passion: #C63F3E;
+
+      /* === 經驗證低透明度細線與次級層級 === */
+      --line-on-light: rgba(29, 29, 27, 0.22);
+      --line-on-light-strong: rgba(29, 29, 27, 0.72);
+      --line-on-dark: rgba(234, 228, 218, 0.26);
+      --line-on-dark-strong: rgba(234, 228, 218, 0.72);
+      --surface-light-tint: rgba(29, 29, 27, 0.045);
+      --surface-dark-tint: rgba(234, 228, 218, 0.06);
+
+      /* === 字型系統 === */
+      --font-zh: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --font-en: "Arial", sans-serif;
+      --font-sans: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Arial", sans-serif;
+      --font-quote: "Noto Serif CJK TC", "Noto Sans CJK TC", "Noto Sans TC", serif;
+
+      /* === 字級 === */
+      --text-hero: 72px;
+      --text-mega: 64px;
+      --text-h1: 40px;
+      --text-h2: 26px;
+      --text-h3: 20px;
+      --text-body: 17px;
+      --text-small: 14px;
+      --text-micro: 12px;
+
+      /* === 間距與圓角 === */
+      --canvas-w: 1600px;
+      --canvas-h: 900px;
+      --pad-x: 72px;
+      --pad-y: 52px;
+      --gap-lg: 28px;
+      --gap-md: 20px;
+      --gap-sm: 12px;
+      --radius-none: 0px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --radius-chart: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--muted-black);
+      color: var(--muted-black);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--muted-black);
+      position: relative;
+    }
+
+    .scale-box {
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      transform-origin: center center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      padding: var(--pad-y) var(--pad-x);
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .theme-light { background: var(--seashell); color: var(--muted-black); }
+    .theme-dark { background: var(--muted-black); color: var(--seashell); }
+    .theme-tea { background: var(--tea); color: var(--seashell); }
+
+    /* === Editorial Header & Footer === */
+    .ed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line-on-light);
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-header,
+    .theme-tea .ed-header {
+      border-bottom-color: var(--line-on-dark);
+    }
+
+    .ed-kicker {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ed-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ed-title {
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .ed-page-tag {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-on-light-strong);
+      white-space: nowrap;
+    }
+
+    .theme-dark .ed-page-tag,
+    .theme-tea .ed-page-tag {
+      border-color: var(--line-on-dark-strong);
+    }
+
+    .ed-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      min-height: 0;
+    }
+
+    .ed-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-on-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-micro);
+      opacity: 0.88;
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-footer,
+    .theme-tea .ed-footer {
+      border-top-color: var(--line-on-dark);
+    }
+
+    /* === Tone Helpers (Contrast Verified) === */
+    .bg-tangerine { background: var(--tangerine); color: var(--muted-black); }
+    .bg-mustard { background: var(--mustard-yellow); color: var(--muted-black); }
+    .bg-sky { background: var(--sky); color: var(--muted-black); }
+    .bg-pink { background: var(--pink-quartz); color: var(--muted-black); }
+    .bg-lavender { background: var(--lavender); color: var(--muted-black); }
+    .bg-tea { background: var(--tea); color: var(--seashell); }
+    .bg-seashell { background: var(--seashell); color: var(--muted-black); }
+    .bg-black { background: var(--muted-black); color: var(--seashell); }
+
+    .dot-tea { background: var(--tea); }
+    .dot-tangerine { background: var(--tangerine); }
+    .dot-mustard { background: var(--mustard-yellow); }
+    .dot-sky { background: var(--sky); }
+    .dot-pink { background: var(--pink-quartz); }
+    .dot-lavender { background: var(--lavender); }
+    .dot-red { background: var(--red-passion); }
+
+    /* === Lists & Boxes === */
+    .ed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: var(--text-body);
+      line-height: 1.52;
+    }
+
+    .ed-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .ed-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+
+    .flat-box {
+      padding: 22px 26px;
+      border: 1.5px solid var(--muted-black);
+    }
+
+    .dark-outline-panel {
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-chart);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kpi-block {
+      border-radius: var(--radius-chart);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-capsule {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--muted-black);
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .kpi-mega {
+      font-family: var(--font-en);
+      font-size: var(--text-mega);
+      font-weight: 900;
+      line-height: 1;
+      margin: 14px 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-tag-dark {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--seashell);
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    /* === Slide 1 Cover === */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 44px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .poster-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border: 1px solid var(--seashell);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 24px;
+    }
+
+    .poster-h1 {
+      font-size: var(--text-hero);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .poster-en {
+      font-family: var(--font-en);
+      font-size: 23px;
+      line-height: 1.35;
+      color: var(--sky);
+      margin-bottom: 28px;
+    }
+
+    .poster-quote {
+      border-left: 4px solid var(--mustard-yellow);
+      padding-left: 22px;
+      font-size: 19px;
+      line-height: 1.6;
+      max-width: 840px;
+    }
+
+    .cover-meta-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1.15fr 1.2fr;
+      gap: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-on-dark);
+      font-size: var(--text-small);
+      line-height: 1.5;
+    }
+
+    .cover-meta-bar span.meta-label {
+      display: block;
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mustard-yellow);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* === Interactive Table & Filter === */
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .swiss-table th, .swiss-table td {
+      border: 1.5px solid var(--muted-black);
+      padding: 13px 16px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 15.5px;
+      line-height: 1.5;
+    }
+
+    .swiss-table thead th {
+      background: var(--muted-black);
+      color: var(--seashell);
+      font-weight: 700;
+    }
+
+    .pill-btn {
+      background: transparent;
+      color: var(--seashell);
+      border: 1.5px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 15px;
+      font-family: var(--font-sans);
+      font-size: var(--text-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--mustard-yellow);
+      color: var(--muted-black);
+      border-color: var(--mustard-yellow);
+    }
+
+    .sankey-card.dimmed { opacity: 0.25; }
+
+    /* === Quote Glyph === */
+    .quote-glyph {
+      font-family: var(--font-quote);
+      font-size: 92px;
+      line-height: 0.7;
+      color: var(--mustard-yellow);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* === Bottom HUD === */
+    .hud {
+      height: 52px;
+      background: var(--muted-black);
+      color: var(--seashell);
+      border-top: 1px solid var(--line-on-dark);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-small);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      background: transparent;
+      color: var(--seashell);
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-pill);
+      padding: 5px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: var(--seashell);
+      color: var(--muted-black);
+    }
+
+    .hud-btn.active {
+      background: var(--mustard-yellow);
+      color: var(--muted-black);
+      border-color: var(--mustard-yellow);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .hud-counter {
+      font-family: var(--font-en);
+      font-weight: 700;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .progress-rail {
+      width: 220px;
+      height: 6px;
+      background: var(--line-on-dark);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tangerine);
+      width: 8.33%;
+      transition: width 0.2s ease;
+    }
+
+    .notes-drawer {
+      display: none;
+      background: var(--seashell);
+      color: var(--muted-black);
+      border-top: 3px solid var(--tangerine);
+      padding: 14px 32px;
+      font-size: 15px;
+      line-height: 1.55;
+      max-height: 150px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .notes-drawer.open { display: block; }
+
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0 0 52px 0;
+      background: var(--muted-black);
+      color: var(--seashell);
+      padding: 36px 48px;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .overview-modal.open { display: block; }
+
+    .overview-grid {
+      max-width: 1440px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .ov-card {
+      background: var(--seashell);
+      color: var(--muted-black);
+      padding: 18px 20px;
+      cursor: pointer;
+    }
+
+    .ov-card.current {
+      background: var(--mustard-yellow);
+    }
+
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      html, body { width: auto; height: auto; overflow: visible; background: var(--seashell); }
+      .hud, .notes-drawer, .overview-modal { display: none !important; }
+      .stage { display: block; background: transparent; }
+      .scale-box { width: auto; height: auto; transform: none !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+
+    /* === 共用補充樣式（僅使用 :root 變數） === */
+    .svgfont text { font-family: var(--font-sans); }
+    .pt-list { list-style: none; display: flex; flex-direction: column; gap: 14px; font-size: 19px; line-height: 1.5; }
+    .pt-list li { padding-left: 20px; position: relative; }
+    .pt-list li::before { content: ""; position: absolute; left: 0; top: 0.62em; width: 8px; height: 8px; background: currentColor; }
+    .step-card { padding: 20px 22px 22px; border-top: 6px solid var(--muted-black); background: var(--surface-light-tint); display: flex; flex-direction: column; gap: 8px; }
+    .step-no { font-family: var(--font-en); font-size: 13px; font-weight: 800; letter-spacing: 0.1em; }
+    .step-title { font-size: 28px; font-weight: 800; line-height: 1.25; }
+    .step-text { font-size: 19px; line-height: 1.6; }
+    .strip-black { background: var(--muted-black); color: var(--seashell); padding: 24px 32px; font-size: 28px; font-weight: 800; line-height: 1.4; }
+    .mx-grid { display: grid; grid-template-columns: 150px repeat(3, 1fr); gap: 0; border: 1px solid var(--line-on-dark-strong); }
+    .mx-cell { padding: 20px 20px; font-size: 18px; line-height: 1.5; border-bottom: 1px solid var(--line-on-dark); border-right: 1px solid var(--line-on-dark); }
+    .mx-head { font-weight: 800; font-size: 19px; }
+    .mx-label { font-family: var(--font-en); font-size: 12.5px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
+    .lever-row { display: grid; grid-template-columns: 64px 1fr; gap: 20px; padding: 30px 0; border-top: 1.5px solid var(--muted-black); align-items: start; }
+    .lever-no { width: 52px; height: 52px; border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; font-family: var(--font-en); font-weight: 900; font-size: 20px; }
+    .role-card { padding: 20px 22px; border: 1.5px solid var(--muted-black); }
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="stage" id="stage">
+      <div class="scale-box" id="scaleBox"></div>
+    </main>
+
+    <aside class="notes-drawer" id="notesDrawer">
+      <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;">
+        Teaching Notes / 研究生課堂講解備忘
+      </div>
+      <div id="notesBody"></div>
+    </aside>
+
+    <footer class="hud">
+      <div class="hud-group">
+        <button class="hud-btn" id="btnPrev">← 上一頁</button>
+        <span class="hud-counter" id="counter">01 / 12</span>
+        <button class="hud-btn" id="btnNext">下一頁 →</button>
+        <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="hud-group">
+        <span style="font-size: 12px; opacity: 0.85;">快捷鍵：← → / Space 換頁 · G 總覽 · N 筆記</span>
+        <button class="hud-btn" id="btnNotes">教學筆記 (N)</button>
+        <button class="hud-btn" id="btnOverview">總覽 (G)</button>
+        <button class="hud-btn" id="btnPrint">列印 / PDF</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="overview-modal" id="overviewModal">
+    <div style="max-width: 1440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 26px; font-weight: 800;">投影片總覽 (Slide Overview)</h2>
+      <button class="hud-btn" id="btnCloseOv">關閉 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       集中式簡報數據與文案物件 (DECK_DATA)
+       來源：wiki/papers/Smith1999-FailureRecoveryModel.md
+             wiki/concepts/justice-theory.md
+             wiki/concepts/recovery-resource-fit.md
+             wiki/papers/Yu2025-AirlineServiceRecovery.md
+             wiki/papers/Tronvoll2019-CoRecovery.md
+       ===================================================================== */
+    const DECK_DATA = {
+      meta: {
+        authors: "Amy K. Smith, Ruth N. Bolton, & Janet Wagner (1999)",
+        journal: "Journal of Marketing Research, 36(3), 356–372",
+        wikiSource: "wiki/papers/Smith1999-FailureRecoveryModel.md",
+        audience: "研究生專題導讀"
+      },
+      notes: [
+        "開場問同學：飯店櫃檯把你晾在一旁，和飯店房間被超賣，哪一種你更生氣？本篇用實驗回答，補救要補在對的地方。",
+        "兩類失誤的區分是全篇的基礎。結果失誤是沒拿到核心服務，過程失誤是服務傳遞有缺陷。作者事前測試，使高嚴重度的兩類失誤嚴重度相當。",
+        "缺口有二：沒有理論導向的滿意度模型，以及只研究顧客抱怨後的被動補救。70% 至 95% 不滿顧客不抱怨的數字是作者引用 Harari (1992)，引用時請標明。",
+        "三種理論各自貢獻一個推論：資源交換說明同類資源較有價值，心理帳戶說明經濟與社會資源分帳，展望理論說明損失比獲得更重。三者合起來導出配適與份量。",
+        "從左到右唸一遍模型：失誤情境與補救屬性共同影響期望落差與三種公平感，再影響滿意度。補救屬性只透過中介間接影響滿意度，這點用巢狀 F 檢定驗證過。",
+        "假設分四組。H1 是公平感預測滿意度，H2 至 H5 是屬性對應公平感，H6 是失誤類型調節，H7 是嚴重度調節。後面三頁依此順序報告結果。",
+        "樣本差異要點出：Study 1 為商學院學生，Study 2 為飯店連鎖商務旅客，回收率 29.85%。每位受試者只看一種失誤情境，卻評 8 種補救組合。",
+        "係數為未標準化，各構念量表不同，不宜直接比大小。論文結論是三種公平感解釋逾 60% 的可解釋變異，分配公平佔比最大。",
+        "這是全篇最乾淨的結果：四個主效果假設在兩個情境皆成立。配對的屬性解釋力通常至少是其他屬性總和的兩倍。",
+        "請同學看哪些格子不成立。16 項調節假設有 8 項成立，餐廳與飯店結論不同，H7a 在餐廳方向相反。這是批判閱讀的好材料。",
+        "管理含意只取論文本身的結論。跨篇對照屬綜合推論，待驗證：Yu2025 顯示實務最常用解釋，而 Smith1999 屬性清單沒有解釋。",
+        "限制多半來自情境實驗與樣本。兩個討論題各自連到 Yu2025 與 Tronvoll2019，可請同學分組討論。"
+      ]
+    };
+
+    const pad2 = (n) => String(n).padStart(2, "0");
+    const hdr = (kick, dot, title, n) => `
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot ${dot}"></span>${kick}</div>
+              <h2 class="ed-title">${title}</h2>
+            </div>
+            <div class="ed-page-tag">${pad2(n)} / 12</div>
+          </div>`;
+    const ftr = (src, tag) => `
+          <div class="ed-footer">
+            <span>${src}</span>
+            <span>${tag || "SERVICE RECOVERY LLM WIKI"}</span>
+          </div>`;
+    const cap = (t, c) => `<div style="font-family:var(--font-en); font-size:12.5px; font-weight:800; letter-spacing:0.08em; ${c ? "color:" + c + ";" : ""}">${t}</div>`;
+
+    function renderSlides() {
+      const box = document.getElementById("scaleBox");
+      const M = DECK_DATA.meta;
+
+      box.innerHTML = `
+        <!-- SLIDE 1 -->
+        <section class="slide theme-tea active" data-title="補救要補對地方">
+          <div class="poster-grid">
+            <div>
+              <div class="poster-pill"><span class="ed-dot dot-mustard"></span><span>${M.audience} · SERVICE RECOVERY LLM WIKI</span></div>
+              <h1 class="poster-h1">補救要補對地方</h1>
+              <div class="poster-en">A Model of Customer Satisfaction with Service Encounters Involving Failure and Recovery</div>
+              <div class="poster-quote">
+                把補救看成一包資源。顧客要的是與損失同類、份量相稱的補償。<b>餐廳 355 份、飯店 549 份</b>的情境實驗顯示，<b>補償與速度</b>補結果失誤最有效，<b>道歉與主動出面</b>補過程失誤最有效。
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 360 440" width="340" height="415" class="svgfont" aria-label="economic loss and social loss">
+                <circle cx="132" cy="175" r="104" fill="var(--tangerine)" />
+                <circle cx="228" cy="175" r="104" fill="var(--sky)" fill-opacity="0.85" />
+                <text x="88" y="170" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">經濟</text>
+                <text x="88" y="196" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">損失</text>
+                <text x="272" y="170" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">社會</text>
+                <text x="272" y="196" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">損失</text>
+                <text x="180" y="184" text-anchor="middle" font-size="22" font-weight="900" fill="var(--muted-black)">配適</text>
+                <line x1="56" y1="376" x2="304" y2="376" stroke="var(--pink-quartz)" stroke-width="3" />
+                <text x="180" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="2.5" fill="var(--seashell)">RESOURCE FIT · JMR 1999</text>
+              </svg>
+            </div>
+          </div>
+          <div class="cover-meta-bar">
+            <div><span class="meta-label">Authors</span>${M.authors}</div>
+            <div><span class="meta-label">Publication</span>${M.journal}</div>
+            <div><span class="meta-label">Wiki Source</span>${M.wikiSource}</div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2 -->
+        <section class="slide theme-light" data-title="缺菜與被冷落，哪一種更難補">
+          ${hdr("01 / TWO KINDS OF FAILURE", "dot-tangerine", "缺菜與被冷落，哪一種更難補", 2)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; flex:1;">
+              <div class="kpi-block bg-tangerine" style="gap:14px; justify-content:flex-start;">
+                <span class="kpi-capsule">OUTCOME FAILURE · 結果失誤</span>
+                <div style="font-size:30px; font-weight:900; line-height:1.3;">沒拿到核心服務</div>
+                <p style="font-size:20px; line-height:1.6; font-weight:600;">餐廳點的菜賣完了；飯店預訂的房型沒有，或房間被超賣。顧客損失的是經濟資源。</p>
+                <p style="font-size:20px; line-height:1.6; font-weight:800; margin-top:auto;">最對症：補償與速度</p>
+              </div>
+              <div class="kpi-block bg-sky" style="gap:14px; justify-content:flex-start;">
+                <span class="kpi-capsule">PROCESS FAILURE · 過程失誤</span>
+                <div style="font-size:30px; font-weight:900; line-height:1.3;">服務傳遞有缺陷</div>
+                <p style="font-size:20px; line-height:1.6; font-weight:600;">服務生上菜後不再理人；櫃檯人員邊接電話邊辦入住。顧客損失的是尊重與關注。</p>
+                <p style="font-size:20px; line-height:1.6; font-weight:800; margin-top:auto;">最對症：道歉與主動出面</p>
+              </div>
+            </div>
+            <div class="strip-black">損失是什麼，就用什麼補，份量也要相稱。</div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), pp. 357–360、Appendix ｜ wiki/concepts/recovery-resource-fit.md")}
+        </section>
+
+        <!-- SLIDE 3 -->
+        <section class="slide theme-dark" data-title="先前研究缺什麼，本篇要做什麼">
+          ${hdr("02 / GAP &amp; OBJECTIVES", "dot-sky", "先前研究缺什麼，本篇要做什麼", 3)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 0.44fr 0.56fr; gap:32px; flex:1;">
+              <div style="display:flex; flex-direction:column; justify-content:center; gap:20px;">
+                <span class="quote-glyph">“</span>
+                <p style="font-family: var(--font-quote); font-size:32px; line-height:1.6; font-weight:700;">先前研究多停在分類與相關證據，尚無理論導向的滿意度模型，也沒有同時處理主動與被動補救。</p>
+                <p style="font-size:14px; color:var(--sky); font-weight:700;">Smith et al. (1999), pp. 356–357（轉述）</p>
+                <div class="kpi-block bg-mustard" style="padding:18px 24px;">
+                  <div style="font-family:var(--font-en); font-size:44px; font-weight:900;">70–95%</div>
+                  <div style="font-size:16px; font-weight:700; line-height:1.5;">不滿意的顧客不會抱怨（作者引用 Harari 1992），主動補救因此重要。</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:16px; justify-content:center;">
+                <div class="kpi-block bg-lavender" style="padding:24px 28px;">
+                  ${cap("OBJECTIVE 01")}
+                  <div style="font-size:22px; font-weight:800; line-height:1.5; margin-top:6px;">以交換架構建立並檢驗失誤與補救的滿意度模型。</div>
+                </div>
+                <div class="kpi-block bg-sky" style="padding:24px 28px;">
+                  ${cap("OBJECTIVE 02")}
+                  <div style="font-size:22px; font-weight:800; line-height:1.5; margin-top:6px;">找出各類補救在不同失誤情境下的效果。</div>
+                </div>
+                <div class="kpi-block bg-pink" style="padding:24px 28px;">
+                  ${cap("OBJECTIVE 03")}
+                  <div style="font-size:22px; font-weight:800; line-height:1.5; margin-top:6px;">給管理者失誤與補救如何配適的準則。</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), pp. 356–357 ｜ wiki/papers/Smith1999-FailureRecoveryModel.md")}
+        </section>
+
+        <!-- SLIDE 4 -->
+        <section class="slide theme-light" data-title="三種理論透鏡">
+          ${hdr("03 / THEORETICAL LENSES", "dot-tea", "三種理論透鏡，導出配適與份量", 4)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+              <div class="kpi-block bg-tangerine" style="gap:12px;">
+                <span class="kpi-capsule">RESOURCE EXCHANGE</span>
+                <div style="font-size:26px; font-weight:900;">資源交換</div>
+                <p style="font-size:18.5px; line-height:1.6; font-weight:600;">以同類資源交換，滿意度較高。經濟損失配經濟資源，社會損失配社會資源。</p>
+              </div>
+              <div class="kpi-block bg-sky" style="gap:12px;">
+                <span class="kpi-capsule">MENTAL ACCOUNTING</span>
+                <div style="font-size:26px; font-weight:900;">心理帳戶</div>
+                <p style="font-size:18.5px; line-height:1.6; font-weight:600;">經濟與社會資源記在不同帳戶。失誤與補救依序發生，被分開評價。</p>
+              </div>
+              <div class="kpi-block bg-mustard" style="gap:12px;">
+                <span class="kpi-capsule">PROSPECT THEORY</span>
+                <div style="font-size:26px; font-weight:900;">展望理論</div>
+                <p style="font-size:18.5px; line-height:1.6; font-weight:600;">人對損失比對獲得敏感。顧客的參考點是沒有失誤，失誤被編碼為損失。</p>
+              </div>
+            </div>
+            <svg viewBox="0 0 1456 70" width="100%" height="70" class="svgfont" aria-label="brace">
+              <path d="M242 8 C242 40, 728 20, 728 56 C728 20, 1214 40, 1214 8" fill="none" stroke="var(--muted-black)" stroke-width="3" />
+            </svg>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; flex:1;">
+              <div class="bg-black" style="padding:26px 32px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                ${cap("INFERENCE 01 · 類型", "var(--mustard-yellow)")}
+                <p style="font-size:26px; font-weight:900; line-height:1.45;">補救資源要與失誤的類型配適。</p>
+              </div>
+              <div class="bg-black" style="padding:26px 32px; display:flex; flex-direction:column; justify-content:center; gap:8px;">
+                ${cap("INFERENCE 02 · 份量", "var(--mustard-yellow)")}
+                <p style="font-size:26px; font-weight:900; line-height:1.45;">補救份量要與損失的嚴重度相稱。</p>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), pp. 359–360 ｜ wiki/concepts/recovery-resource-fit.md")}
+        </section>
+
+        <!-- SLIDE 5 -->
+        <section class="slide theme-dark" data-title="模型全貌">
+          ${hdr("04 / THE MODEL", "dot-mustard", "模型全貌，補救屬性經公平感影響滿意度", 5)}
+          <div class="ed-body">
+            <svg viewBox="0 0 1400 540" width="100%" height="530" class="svgfont" aria-label="model path diagram">
+              <defs><marker id="ahd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="var(--seashell)" /></marker></defs>
+              <g fill="none" stroke="var(--seashell)" stroke-width="2.2" marker-end="url(#ahd)">
+                <path d="M340 380 C430 380, 430 80, 540 80" />
+                <path d="M340 380 C430 380, 430 215, 540 215" />
+                <path d="M340 380 H540 V350" stroke-width="0" />
+                <path d="M340 400 C430 400, 430 350, 540 350" />
+                <path d="M840 80 C950 80, 950 270, 1060 270" />
+                <path d="M840 215 H1060 V270" stroke-width="0" />
+                <path d="M840 215 C950 215, 950 270, 1060 270" />
+                <path d="M840 350 C950 350, 950 270, 1060 270" />
+                <path d="M840 470 C950 470, 950 290, 1060 290" stroke-dasharray="8 6" />
+                <path d="M180 190 V258" stroke-dasharray="8 6" />
+              </g>
+              <rect x="20" y="30" width="320" height="160" fill="var(--lavender)" />
+              <text x="180" y="72" text-anchor="middle" font-size="22" font-weight="900" fill="var(--muted-black)">失誤情境</text>
+              <text x="180" y="108" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">類型：結果 / 過程</text>
+              <text x="180" y="140" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">嚴重度：高 / 低</text>
+              <text x="194" y="236" font-family="Arial, sans-serif" font-size="22" font-weight="900" fill="var(--seashell)">×</text>
+              <rect x="20" y="260" width="320" height="250" fill="var(--tangerine)" />
+              <text x="180" y="300" text-anchor="middle" font-size="22" font-weight="900" fill="var(--muted-black)">四項補救屬性</text>
+              <text x="180" y="342" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">補償（無 / 中 / 高）</text>
+              <text x="180" y="376" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">回應速度（即時 / 延遲）</text>
+              <text x="180" y="410" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">道歉（有 / 無）</text>
+              <text x="180" y="444" text-anchor="middle" font-size="17" font-weight="700" fill="var(--muted-black)">啟動者（組織 / 顧客）</text>
+              <rect x="540" y="30" width="300" height="100" fill="var(--sky)" />
+              <text x="690" y="72" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">分配公平</text>
+              <text x="690" y="100" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="var(--muted-black)">Distributive</text>
+              <rect x="540" y="165" width="300" height="100" fill="var(--sky)" />
+              <text x="690" y="207" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">程序公平</text>
+              <text x="690" y="235" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="var(--muted-black)">Procedural</text>
+              <rect x="540" y="300" width="300" height="100" fill="var(--sky)" />
+              <text x="690" y="342" text-anchor="middle" font-size="20" font-weight="900" fill="var(--muted-black)">互動公平</text>
+              <text x="690" y="370" text-anchor="middle" font-family="Arial, sans-serif" font-size="14" font-weight="700" fill="var(--muted-black)">Interactional</text>
+              <rect x="540" y="430" width="300" height="80" fill="none" stroke="var(--seashell)" stroke-width="2" stroke-dasharray="8 6" />
+              <text x="690" y="478" text-anchor="middle" font-size="20" font-weight="900" fill="var(--seashell)">期望落差 Disconfirmation</text>
+              <rect x="1060" y="190" width="320" height="170" fill="var(--mustard-yellow)" />
+              <text x="1220" y="260" text-anchor="middle" font-size="24" font-weight="900" fill="var(--muted-black)">服務遭遇滿意度</text>
+              <text x="1220" y="296" text-anchor="middle" font-size="15" font-weight="700" fill="var(--muted-black)">含失誤與補救的整體評價</text>
+            </svg>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), Figure 1，簡化重繪 ｜ 虛線為交互作用與預測變數")}
+        </section>
+
+        <!-- SLIDE 6 -->
+        <section class="slide theme-light" data-title="假設地圖">
+          ${hdr("05 / HYPOTHESES", "dot-red", "假設地圖，四組共十六項調節檢驗", 6)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 220px 1fr; border:1.5px solid var(--muted-black);">
+              <div class="bg-tangerine" style="padding:22px; border-bottom:1.5px solid var(--muted-black);"><b style="font-size:20px;">H1</b><div style="font-size:15px; font-weight:700; margin-top:4px;">公平感預測滿意度</div></div>
+              <div style="padding:22px; font-size:19px; line-height:1.55; border-bottom:1.5px solid var(--muted-black);">分配、程序、互動三種公平感，各自正向預測服務遭遇滿意度。</div>
+              <div class="bg-sky" style="padding:22px; border-bottom:1.5px solid var(--muted-black);"><b style="font-size:20px;">H2 至 H5</b><div style="font-size:15px; font-weight:700; margin-top:4px;">屬性對應公平感</div></div>
+              <div style="padding:22px; font-size:19px; line-height:1.55; border-bottom:1.5px solid var(--muted-black);">補償→分配公平；速度→程序公平；道歉→互動公平；組織主動→互動公平。</div>
+              <div class="bg-mustard" style="padding:22px; border-bottom:1.5px solid var(--muted-black);"><b style="font-size:20px;">H6a 至 H6d</b><div style="font-size:15px; font-weight:700; margin-top:4px;">失誤類型調節</div></div>
+              <div style="padding:22px; font-size:19px; line-height:1.55; border-bottom:1.5px solid var(--muted-black);">補償與速度對結果失誤更有效；道歉與主動出面對過程失誤更有效。</div>
+              <div class="bg-pink" style="padding:22px;"><b style="font-size:20px;">H7a 至 H7d</b><div style="font-size:15px; font-weight:700; margin-top:4px;">失誤嚴重度調節</div></div>
+              <div style="padding:22px; font-size:19px; line-height:1.55;">嚴重度低時，各項補救的邊際效果較大（損失越大，補救的增量越小）。</div>
+            </div>
+            <div style="font-size:16px; line-height:1.55;">未假設的交互作用預期為零或很小，檢驗結果為 32 項中只有 2 項顯著。</div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), pp. 357–361、367–368 ｜ wiki/papers/Smith1999-FailureRecoveryModel.md")}
+        </section>
+
+        <!-- SLIDE 7 -->
+        <section class="slide theme-dark" data-title="研究設計">
+          ${hdr("06 / RESEARCH DESIGN", "dot-mustard", "研究設計，兩個情境加一組聯合分析", 7)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:18px;">
+              <div class="kpi-block bg-tangerine" style="min-height:250px;"><span class="kpi-capsule">BETWEEN</span><div><div class="kpi-mega">2×2</div><div style="font-size:16.5px; font-weight:700; line-height:1.5;">失誤類型乘嚴重度，每人隨機看一種</div></div></div>
+              <div class="kpi-block bg-mustard" style="min-height:250px;"><span class="kpi-capsule">WITHIN</span><div><div class="kpi-mega">24</div><div style="font-size:16.5px; font-weight:700; line-height:1.5;">種補救組合，每人評其中 8 種</div></div></div>
+              <div class="kpi-block bg-sky" style="min-height:250px;"><span class="kpi-capsule">STUDY 1 · RESTAURANTS</span><div><div class="kpi-mega">355</div><div style="font-size:16.5px; font-weight:700; line-height:1.5;">位商學院大學生，團體施測</div></div></div>
+              <div class="kpi-block bg-pink" style="min-height:250px;"><span class="kpi-capsule">STUDY 2 · HOTELS</span><div><div class="kpi-mega">549</div><div style="font-size:16.5px; font-weight:700; line-height:1.5;">位飯店連鎖商務旅客，回收率 29.85%</div></div></div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px; flex:1;">
+              <div class="dark-outline-panel" style="justify-content:center;">
+                <span class="panel-tag-dark">失誤情境</span>
+                <p style="font-size:19px; line-height:1.6;">結果失誤為服務不可得，過程失誤為服務不專注。事前測試確認高嚴重度的兩類失誤嚴重度相當。</p>
+              </div>
+              <div class="dark-outline-panel" style="justify-content:center;">
+                <span class="panel-tag-dark">補救操弄與估計</span>
+                <p style="font-size:19px; line-height:1.6;">補償分高、中、無三級，速度分即時與延遲，道歉與主動各分有無。因異質變異數採加權最小平方法，量表 Cronbach's alpha 為 .88 至 .93。</p>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), pp. 361–363、Appendix ｜ wiki/papers/Smith1999-FailureRecoveryModel.md")}
+        </section>
+
+        <!-- SLIDE 8 -->
+        <section class="slide theme-light" data-title="公平感預測滿意度">
+          ${hdr("07 / RESULT 1 · JUSTICE → SATISFACTION", "dot-tea", "三種公平感與期望落差共同預測滿意度", 8)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 0.62fr 0.38fr; gap:28px; flex:1;">
+              <svg viewBox="0 0 800 480" width="100%" height="480" class="svgfont" aria-label="coefficients">
+                <g font-size="16" font-weight="800" fill="var(--muted-black)">
+                  <text x="0" y="70">分配公平 DJUST</text><text x="0" y="170">期望落差 DISC</text><text x="0" y="270">互動公平 IJUST</text><text x="0" y="370">程序公平 PJUST</text>
+                </g>
+                <g>
+                  <rect x="190" y="40" width="258" height="30" fill="var(--tangerine)" /><rect x="190" y="76" width="262" height="30" fill="var(--tea)" />
+                  <rect x="190" y="140" width="202" height="30" fill="var(--tangerine)" /><rect x="190" y="176" width="182" height="30" fill="var(--tea)" />
+                  <rect x="190" y="240" width="128" height="30" fill="var(--tangerine)" /><rect x="190" y="276" width="108" height="30" fill="var(--tea)" />
+                  <rect x="190" y="340" width="18" height="30" fill="var(--tangerine)" /><rect x="190" y="376" width="24" height="30" fill="var(--tea)" />
+                </g>
+                <g font-family="Arial, sans-serif" font-size="16" font-weight="800" fill="var(--muted-black)">
+                  <text x="458" y="62">.426</text><text x="462" y="98">.432</text>
+                  <text x="402" y="162">.334</text><text x="382" y="198">.301</text>
+                  <text x="328" y="262">.211</text><text x="308" y="298">.179</text>
+                  <text x="218" y="362">.029</text><text x="224" y="398">.040</text>
+                </g>
+                <rect x="190" y="440" width="16" height="16" fill="var(--tangerine)" /><text x="214" y="453" font-size="15" font-weight="700" fill="var(--muted-black)">餐廳 Study 1</text>
+                <rect x="340" y="440" width="16" height="16" fill="var(--tea)" /><text x="364" y="453" font-size="15" font-weight="700" fill="var(--muted-black)">飯店 Study 2</text>
+              </svg>
+              <div style="display:flex; flex-direction:column; gap:16px; justify-content:center;">
+                <div class="kpi-block bg-mustard" style="padding:22px 26px;">
+                  ${cap("MODEL FIT · R²")}
+                  <div style="font-family:var(--font-en); font-size:44px; font-weight:900; margin-top:6px;">.76 / .78</div>
+                  <div style="font-size:16px; font-weight:700;">餐廳 / 飯店</div>
+                </div>
+                <p style="font-size:18px; line-height:1.6;">三種公平感解釋逾 60% 的可解釋變異，分配公平佔比最大。期望落差同樣顯著，但重要性次之。</p>
+                <p style="font-size:14.5px; line-height:1.55; opacity:0.9;">係數為未標準化，各構念量表不同，不宜直接比較長短。所有係數皆 p &lt; .01。</p>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), Table 5、p. 366 ｜ wiki/papers/Smith1999-FailureRecoveryModel.md")}
+        </section>
+
+        <!-- SLIDE 9 -->
+        <section class="slide theme-dark" data-title="補救屬性對應公平感">
+          ${hdr("08 / RESULT 2 · ATTRIBUTES → JUSTICE", "dot-sky", "每項補救屬性都找到對應的公平感", 9)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr; gap:16px; flex:1;">
+              ${[
+                ["補償 Compensation（高）", "bg-tangerine", "分配公平", "1.919", "2.040", 1.919, 2.040],
+                ["回應速度 Speed", "bg-sky", "程序公平", "2.253", "2.654", 2.253, 2.654],
+                ["道歉 Apology", "bg-mustard", "互動公平", "1.379", "1.360", 1.379, 1.360],
+                ["組織主動 Initiation", "bg-pink", "互動公平", ".765", ".491", 0.765, 0.491]
+              ].map((r) => `
+              <div style="display:grid; grid-template-columns: 340px 60px 200px 1fr; gap:16px; align-items:center; border-top:1px solid var(--line-on-dark); padding-top:16px;">
+                <div class="${r[1]}" style="padding:16px 20px; font-size:20px; font-weight:900;">${r[0]}</div>
+                <div style="font-size:30px; font-weight:900; text-align:center;">→</div>
+                <div style="font-size:22px; font-weight:800;">${r[2]}</div>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  <div style="display:flex; align-items:center; gap:10px;"><div style="height:18px; width:${r[5] / 3 * 100}%; background:var(--tangerine);"></div><span style="font-family:var(--font-en); font-weight:800; font-size:15px;">${r[3]}</span></div>
+                  <div style="display:flex; align-items:center; gap:10px;"><div style="height:18px; width:${r[6] / 3 * 100}%; background:var(--sky);"></div><span style="font-family:var(--font-en); font-weight:800; font-size:15px;">${r[4]}</span></div>
+                </div>
+              </div>`).join("")}
+            </div>
+            <div style="font-size:15.5px; line-height:1.55;">橘色為餐廳，藍色為飯店，皆為未標準化係數，p &lt; .01。配對的屬性解釋力通常至少是其他屬性總和的兩倍。</div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), Tables 6 至 8、p. 369 ｜ 補償取高補償（CPH）係數")}
+        </section>
+
+        <!-- SLIDE 10 -->
+        <section class="slide theme-light" data-title="類型與嚴重度的調節，結果並不一致">
+          ${hdr("09 / RESULT 3 · MODERATION", "dot-red", "調節效果只成立一半，餐廳與飯店不同", 10)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr 190px 190px; border:1.5px solid var(--muted-black);">
+              <div class="bg-black" style="padding:12px 18px; font-weight:800; font-size:16px;">假設</div>
+              <div class="bg-black" style="padding:12px 18px; font-weight:800; font-size:16px; text-align:center;">餐廳</div>
+              <div class="bg-black" style="padding:12px 18px; font-weight:800; font-size:16px; text-align:center;">飯店</div>
+              ${[
+                ["H6a 補償對結果失誤更有效", "成立", "弱支持 p=.16"],
+                ["H6b 速度對結果失誤更有效", "不成立", "成立"],
+                ["H6c 道歉對過程失誤更有效", "不成立", "成立"],
+                ["H6d 主動對過程失誤更有效", "不成立", "弱支持 p=.11"],
+                ["H7a 補償在嚴重度低時更有效", "方向相反", "成立"],
+                ["H7b 速度在嚴重度低時更有效", "成立 p<.10", "成立"],
+                ["H7c 道歉在嚴重度低時更有效", "不成立", "不成立"],
+                ["H7d 主動在嚴重度低時更有效", "不成立", "不成立"]
+              ].map((r) => {
+                const cls = (t) => t.startsWith("成立") ? "bg-tea" : t.startsWith("弱") ? "bg-sky" : t.startsWith("方向") ? "bg-tangerine" : "bg-seashell";
+                return `<div style="padding:9px 18px; font-size:16.5px; border-top:1px solid var(--line-on-light);">${r[0]}</div><div class="${cls(r[1])}" style="padding:9px 12px; font-size:16px; font-weight:800; text-align:center; border-top:1px solid var(--line-on-light);">${r[1]}</div><div class="${cls(r[2])}" style="padding:9px 12px; font-size:16px; font-weight:800; text-align:center; border-top:1px solid var(--line-on-light);">${r[2]}</div>`;
+              }).join("")}
+            </div>
+            <div style="font-size:16px; line-height:1.55;">合計 16 項調節假設有 8 項成立。深綠為成立，淺藍為弱支持，橘色為方向相反，米白為不成立。H7a 在餐廳的相反結果，作者以過度獎賞的不安與學生樣本差異推測。</div>
+          </div>
+          ${ftr("來源：Smith, Bolton, &amp; Wagner (1999), Table 9、pp. 367–370 ｜ wiki/papers/Smith1999-FailureRecoveryModel.md")}
+        </section>
+
+        <!-- SLIDE 11 -->
+        <section class="slide theme-dark" data-title="管理含意與跨篇對照">
+          ${hdr("10 / IMPLICATIONS &amp; CROSS-PAPER", "dot-lavender", "管理含意與跨篇對照", 11)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:28px; flex:1;">
+              <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+                ${cap("論文的管理含意", "var(--mustard-yellow)")}
+                <div class="kpi-block bg-tangerine" style="padding:20px 26px;"><p style="font-size:20px; font-weight:800; line-height:1.5;">對症下藥：結果失誤重補償與速度，過程失誤重道歉與主動。</p></div>
+                <div class="kpi-block bg-sky" style="padding:20px 26px;"><p style="font-size:20px; font-weight:800; line-height:1.5;">過程失誤時，免費的道歉與主動出面有時使額外金錢補償顯得多餘。</p></div>
+                <div class="kpi-block bg-mustard" style="padding:20px 26px;"><p style="font-size:20px; font-weight:800; line-height:1.5;">同時調查期望落差與公平感，只看落差會漏掉補救的成效。</p></div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:14px; justify-content:center;">
+                ${cap("跨篇對照（綜合推論，待驗證）", "var(--pink-quartz)")}
+                <div class="dark-outline-panel"><b style="font-size:18px; color:var(--sky);">Yu2025</b><p style="font-size:17px; line-height:1.55;">航空實務最常用「解釋與建議」，Smith1999 的屬性清單沒有解釋，也未把資訊公平獨立出來。</p></div>
+                <div class="dark-outline-panel"><b style="font-size:18px; color:var(--sky);">Tronvoll2019</b><p style="font-size:17px; line-height:1.55;">顧客眼中的補救涉及 3 至 10 位員工，Smith1999 的單方資源包未處理多方互依。</p></div>
+                <div class="dark-outline-panel"><b style="font-size:18px; color:var(--sky);">VanVaerenbergh2019</b><p style="font-size:17px; line-height:1.55;">補救期研究集中在道歉與金錢補償，與本篇的屬性選擇一致。</p></div>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源：Smith et al. (1999) p. 369 ｜ wiki/concepts/recovery-resource-fit.md、wiki/concepts/justice-theory.md")}
+        </section>
+
+        <!-- SLIDE 12 -->
+        <section class="slide theme-tea" data-title="研究限制與課堂討論">
+          ${hdr("11 / LIMITATIONS &amp; SEMINAR DISCUSSION", "dot-mustard", "研究限制與課堂討論", 12)}
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 0.92fr 1.08fr; gap:28px; flex:1;">
+              <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+                <div class="bg-seashell" style="padding:24px 26px;">${cap("LIMITATION 01 · 情境實驗")}<p style="font-size:18.5px; line-height:1.6; margin-top:6px;">受試者閱讀書面情境，並非經歷真實補救；失誤只有兩類、嚴重度只有兩級。</p></div>
+                <div class="bg-tangerine" style="padding:24px 26px;">${cap("LIMITATION 02 · 樣本")}<p style="font-size:18.5px; line-height:1.6; margin-top:6px; font-weight:600;">Study 1 為大學生，近半數有餐廳工作經驗，可能影響同理與對折扣的反應。</p></div>
+                <div class="bg-sky" style="padding:24px 26px;">${cap("LIMITATION 03 · 推測")}<p style="font-size:18.5px; line-height:1.6; margin-top:6px;">餐廳補償效果的相反結果，與道歉主動不隨嚴重度變化，作者皆屬推測。</p></div>
+              </div>
+              <div style="border-left: 6px solid var(--mustard-yellow); border-right: 6px solid var(--mustard-yellow); padding: 26px 32px; background: var(--surface-dark-tint); display:flex; flex-direction:column; justify-content:center; gap:20px;">
+                <span style="background:var(--pink-quartz); color:var(--muted-black); padding:5px 14px; border-radius:999px; font-size:12.5px; font-weight:800; width:fit-content;">SEMINAR PROMPTS</span>
+                <div style="border-top:1px solid var(--line-on-dark); padding-top:14px;">
+                  <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">Q1 · 加入解釋這項屬性</div>
+                  <p style="font-size:20px; line-height:1.65;">若將 Yu2025 的資訊公平獨立出來，把解釋加進補救屬性，模型的配對關係會如何改寫？</p>
+                </div>
+                <div style="border-top:1px solid var(--line-on-dark); padding-top:14px;">
+                  <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">Q2 · 多位員工共同補救時，配適還成立嗎</div>
+                  <p style="font-size:20px; line-height:1.65;">Tronvoll2019 的顧客敘述顯示補救常涉及多位員工，配適原則在這種情境下需要什麼修正？</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          ${ftr("來源知識庫：" + M.wikiSource, "END OF DECK · 12 / 12")}
+        </section>
+      `;
+    }
+
+    function initDeck() {
+      renderSlides();
+
+      const stage = document.getElementById("stage");
+      const scaleBox = document.getElementById("scaleBox");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesBody = document.getElementById("notesBody");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnPrint = document.getElementById("btnPrint");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnCloseOv = document.getElementById("btnCloseOv");
+
+      const pad = (n) => String(n).padStart(2, "0");
+
+      function fitCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const scale = Math.min((rect.width - 24) / 1600, (rect.height - 24) / 900, 1.25);
+        scaleBox.style.transform = `scale(${Math.max(scale, 0.2)})`;
+      }
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        current = idx;
+        slides.forEach((s, i) => s.classList.toggle("active", i === current));
+        counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesBody.textContent = DECK_DATA.notes[current] || "";
+        Array.from(overviewGrid.children).forEach((card, i) =>
+          card.classList.toggle("current", i === current)
+        );
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const card = document.createElement("div");
+          card.className = "ov-card" + (i === current ? " current" : "");
+          card.innerHTML = `
+            <div style="font-family:var(--font-en); font-size:12px; font-weight:800; margin-bottom:6px;">SLIDE ${pad(i + 1)}</div>
+            <div style="font-size:16px; font-weight:800; margin-bottom:6px;">${s.dataset.title || ""}</div>
+            <div style="font-size:13px; line-height:1.45; opacity:0.85;">${(DECK_DATA.notes[i] || "").slice(0, 60)}...</div>
+          `;
+          card.addEventListener("click", () => {
+            goTo(i);
+            overviewModal.classList.remove("open");
+            btnOverview.classList.remove("active");
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      btnPrev.addEventListener("click", () => goTo(current - 1));
+      btnNext.addEventListener("click", () => goTo(current + 1));
+      btnPrint.addEventListener("click", () => window.print());
+
+      btnNotes.addEventListener("click", () => {
+        const open = notesDrawer.classList.toggle("open");
+        btnNotes.classList.toggle("active", open);
+        requestAnimationFrame(fitCanvas);
+      });
+
+      btnOverview.addEventListener("click", () => {
+        const open = overviewModal.classList.toggle("open");
+        btnOverview.classList.toggle("active", open);
+      });
+
+      btnCloseOv.addEventListener("click", () => {
+        overviewModal.classList.remove("open");
+        btnOverview.classList.remove("active");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          const open = overviewModal.classList.toggle("open");
+          btnOverview.classList.toggle("active", open);
+        } else if (e.key === "n" || e.key === "N") {
+          const open = notesDrawer.classList.toggle("open");
+          btnNotes.classList.toggle("active", open);
+          requestAnimationFrame(fitCanvas);
+        } else if (e.key === "Escape") {
+          overviewModal.classList.remove("open");
+          btnOverview.classList.remove("active");
+        }
+      });
+
+      buildOverview();
+      goTo(0);
+      window.addEventListener("resize", fitCanvas);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCanvas);
+      } else {
+        fitCanvas();
+      }
+    }
+
+    initDeck();
+  </script>
+</body>
+</html>

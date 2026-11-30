@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>中國領先航空服務失誤與跨組織補救流程 (Yu et al., 2025) — 研究生教學簡報</title>
+  <style>
+    :root {
+      /* === 唯一核准九色編輯色庫 === */
+      --muted-black: #1D1D1B;
+      --seashell: #EAE4DA;
+      --lavender: #808BC5;
+      --tea: #245E55;
+      --pink-quartz: #EAA7C7;
+      --tangerine: #ED773C;
+      --mustard-yellow: #EAC119;
+      --sky: #9ED6DF;
+      --red-passion: #C63F3E;
+
+      /* === 經驗證低透明度細線與次級層級 === */
+      --line-on-light: rgba(29, 29, 27, 0.22);
+      --line-on-light-strong: rgba(29, 29, 27, 0.72);
+      --line-on-dark: rgba(234, 228, 218, 0.26);
+      --line-on-dark-strong: rgba(234, 228, 218, 0.72);
+      --surface-light-tint: rgba(29, 29, 27, 0.045);
+      --surface-dark-tint: rgba(234, 228, 218, 0.06);
+
+      /* === 字型系統 === */
+      --font-zh: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      --font-en: "Arial", sans-serif;
+      --font-sans: "Noto Sans CJK TC", "Noto Sans TC", "Microsoft JhengHei", "PingFang TC", "Arial", sans-serif;
+      --font-quote: "Noto Serif CJK TC", "Noto Sans CJK TC", "Noto Sans TC", serif;
+
+      /* === 字級 === */
+      --text-hero: 72px;
+      --text-mega: 64px;
+      --text-h1: 40px;
+      --text-h2: 26px;
+      --text-h3: 20px;
+      --text-body: 17px;
+      --text-small: 14px;
+      --text-micro: 12px;
+
+      /* === 間距與圓角 === */
+      --canvas-w: 1600px;
+      --canvas-h: 900px;
+      --pad-x: 72px;
+      --pad-y: 52px;
+      --gap-lg: 28px;
+      --gap-md: 20px;
+      --gap-sm: 12px;
+      --radius-none: 0px;
+      --radius-sm: 8px;
+      --radius-pill: 999px;
+      --radius-chart: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: var(--muted-black);
+      color: var(--muted-black);
+      font-family: var(--font-sans);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      width: 100vw;
+      height: 100vh;
+    }
+
+    .stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: var(--muted-black);
+      position: relative;
+    }
+
+    .scale-box {
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      transform-origin: center center;
+      flex-shrink: 0;
+      position: relative;
+    }
+
+    .slide {
+      display: none;
+      width: var(--canvas-w);
+      height: var(--canvas-h);
+      padding: var(--pad-y) var(--pad-x);
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slide.active { display: flex; }
+
+    .theme-light { background: var(--seashell); color: var(--muted-black); }
+    .theme-dark { background: var(--muted-black); color: var(--seashell); }
+    .theme-tea { background: var(--tea); color: var(--seashell); }
+
+    /* === Editorial Header & Footer === */
+    .ed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      padding-bottom: 18px;
+      margin-bottom: 24px;
+      border-bottom: 1px solid var(--line-on-light);
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-header,
+    .theme-tea .ed-header {
+      border-bottom-color: var(--line-on-dark);
+    }
+
+    .ed-kicker {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .ed-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: var(--radius-pill);
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .ed-title {
+      font-size: var(--text-h1);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.01em;
+    }
+
+    .ed-page-tag {
+      font-family: var(--font-en);
+      font-size: var(--text-small);
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--line-on-light-strong);
+      white-space: nowrap;
+    }
+
+    .theme-dark .ed-page-tag,
+    .theme-tea .ed-page-tag {
+      border-color: var(--line-on-dark-strong);
+    }
+
+    .ed-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: var(--gap-md);
+      min-height: 0;
+    }
+
+    .ed-footer {
+      margin-top: auto;
+      padding-top: 14px;
+      border-top: 1px solid var(--line-on-light);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: var(--text-micro);
+      opacity: 0.88;
+      flex-shrink: 0;
+    }
+
+    .theme-dark .ed-footer,
+    .theme-tea .ed-footer {
+      border-top-color: var(--line-on-dark);
+    }
+
+    /* === Tone Helpers (Contrast Verified) === */
+    .bg-tangerine { background: var(--tangerine); color: var(--muted-black); }
+    .bg-mustard { background: var(--mustard-yellow); color: var(--muted-black); }
+    .bg-sky { background: var(--sky); color: var(--muted-black); }
+    .bg-pink { background: var(--pink-quartz); color: var(--muted-black); }
+    .bg-lavender { background: var(--lavender); color: var(--muted-black); }
+    .bg-tea { background: var(--tea); color: var(--seashell); }
+    .bg-seashell { background: var(--seashell); color: var(--muted-black); }
+    .bg-black { background: var(--muted-black); color: var(--seashell); }
+
+    .dot-tea { background: var(--tea); }
+    .dot-tangerine { background: var(--tangerine); }
+    .dot-mustard { background: var(--mustard-yellow); }
+    .dot-sky { background: var(--sky); }
+    .dot-pink { background: var(--pink-quartz); }
+    .dot-lavender { background: var(--lavender); }
+    .dot-red { background: var(--red-passion); }
+
+    /* === Lists & Boxes === */
+    .ed-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: var(--text-body);
+      line-height: 1.52;
+    }
+
+    .ed-list li {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .ed-list li::before {
+      content: "—";
+      position: absolute;
+      left: 0;
+      font-weight: 700;
+    }
+
+    .flat-box {
+      padding: 22px 26px;
+      border: 1.5px solid var(--muted-black);
+    }
+
+    .dark-outline-panel {
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-chart);
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .kpi-block {
+      border-radius: var(--radius-chart);
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .kpi-capsule {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1.5px solid var(--muted-black);
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    .kpi-mega {
+      font-family: var(--font-en);
+      font-size: var(--text-mega);
+      font-weight: 900;
+      line-height: 1;
+      margin: 14px 0 8px;
+      letter-spacing: -0.02em;
+    }
+
+    .panel-tag-dark {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--seashell);
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      font-weight: 700;
+      width: fit-content;
+    }
+
+    /* === Slide 1 Cover === */
+    .poster-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.65fr;
+      gap: 44px;
+      flex: 1;
+      align-items: center;
+    }
+
+    .poster-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 18px;
+      border: 1px solid var(--seashell);
+      border-radius: var(--radius-pill);
+      font-size: var(--text-small);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      margin-bottom: 24px;
+    }
+
+    .poster-h1 {
+      font-size: var(--text-hero);
+      font-weight: 900;
+      line-height: 1.1;
+      margin-bottom: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .poster-en {
+      font-family: var(--font-en);
+      font-size: 23px;
+      line-height: 1.35;
+      color: var(--sky);
+      margin-bottom: 28px;
+    }
+
+    .poster-quote {
+      border-left: 4px solid var(--mustard-yellow);
+      padding-left: 22px;
+      font-size: 19px;
+      line-height: 1.6;
+      max-width: 840px;
+    }
+
+    .cover-meta-bar {
+      display: grid;
+      grid-template-columns: 1.25fr 1.15fr 1.2fr;
+      gap: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--line-on-dark);
+      font-size: var(--text-small);
+      line-height: 1.5;
+    }
+
+    .cover-meta-bar span.meta-label {
+      display: block;
+      font-family: var(--font-en);
+      font-size: var(--text-micro);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--mustard-yellow);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    /* === Interactive Table & Filter === */
+    .swiss-table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    .swiss-table th, .swiss-table td {
+      border: 1.5px solid var(--muted-black);
+      padding: 13px 16px;
+      vertical-align: top;
+      text-align: left;
+      font-size: 15.5px;
+      line-height: 1.5;
+    }
+
+    .swiss-table thead th {
+      background: var(--muted-black);
+      color: var(--seashell);
+      font-weight: 700;
+    }
+
+    .pill-btn {
+      background: transparent;
+      color: var(--seashell);
+      border: 1.5px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-pill);
+      padding: 6px 15px;
+      font-family: var(--font-sans);
+      font-size: var(--text-small);
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--mustard-yellow);
+      color: var(--muted-black);
+      border-color: var(--mustard-yellow);
+    }
+
+    .sankey-card.dimmed { opacity: 0.25; }
+
+    /* === Quote Glyph === */
+    .quote-glyph {
+      font-family: var(--font-quote);
+      font-size: 92px;
+      line-height: 0.7;
+      color: var(--mustard-yellow);
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    /* === Bottom HUD === */
+    .hud {
+      height: 52px;
+      background: var(--muted-black);
+      color: var(--seashell);
+      border-top: 1px solid var(--line-on-dark);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: var(--text-small);
+      flex-shrink: 0;
+      z-index: 30;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .hud-btn {
+      background: transparent;
+      color: var(--seashell);
+      border: 1px solid var(--line-on-dark-strong);
+      border-radius: var(--radius-pill);
+      padding: 5px 14px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hud-btn:hover:not(:disabled) {
+      background: var(--seashell);
+      color: var(--muted-black);
+    }
+
+    .hud-btn.active {
+      background: var(--mustard-yellow);
+      color: var(--muted-black);
+      border-color: var(--mustard-yellow);
+    }
+
+    .hud-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .hud-counter {
+      font-family: var(--font-en);
+      font-weight: 700;
+      min-width: 70px;
+      text-align: center;
+    }
+
+    .progress-rail {
+      width: 220px;
+      height: 6px;
+      background: var(--line-on-dark);
+      border-radius: var(--radius-pill);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--tangerine);
+      width: 8.33%;
+      transition: width 0.2s ease;
+    }
+
+    .notes-drawer {
+      display: none;
+      background: var(--seashell);
+      color: var(--muted-black);
+      border-top: 3px solid var(--tangerine);
+      padding: 14px 32px;
+      font-size: 15px;
+      line-height: 1.55;
+      max-height: 150px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .notes-drawer.open { display: block; }
+
+    .overview-modal {
+      display: none;
+      position: fixed;
+      inset: 0 0 52px 0;
+      background: var(--muted-black);
+      color: var(--seashell);
+      padding: 36px 48px;
+      overflow-y: auto;
+      z-index: 40;
+    }
+
+    .overview-modal.open { display: block; }
+
+    .overview-grid {
+      max-width: 1440px;
+      margin: 24px auto 0;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+    }
+
+    .ov-card {
+      background: var(--seashell);
+      color: var(--muted-black);
+      padding: 18px 20px;
+      cursor: pointer;
+    }
+
+    .ov-card.current {
+      background: var(--mustard-yellow);
+    }
+
+    @media print {
+      @page { size: 16in 9in; margin: 0; }
+      html, body { width: auto; height: auto; overflow: visible; background: var(--seashell); }
+      .hud, .notes-drawer, .overview-modal { display: none !important; }
+      .stage { display: block; background: transparent; }
+      .scale-box { width: auto; height: auto; transform: none !important; }
+      .slide {
+        display: flex !important;
+        page-break-after: always;
+        break-after: page;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <main class="stage" id="stage">
+      <div class="scale-box" id="scaleBox"></div>
+    </main>
+
+    <aside class="notes-drawer" id="notesDrawer">
+      <div style="font-family: var(--font-en); font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 4px;">
+        Teaching Notes / 研究生課堂講解備忘
+      </div>
+      <div id="notesBody"></div>
+    </aside>
+
+    <footer class="hud">
+      <div class="hud-group">
+        <button class="hud-btn" id="btnPrev">← 上一頁</button>
+        <span class="hud-counter" id="counter">01 / 12</span>
+        <button class="hud-btn" id="btnNext">下一頁 →</button>
+        <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="hud-group">
+        <span style="font-size: 12px; opacity: 0.85;">快捷鍵：← → / Space 換頁 · G 總覽 · N 筆記</span>
+        <button class="hud-btn" id="btnNotes">教學筆記 (N)</button>
+        <button class="hud-btn" id="btnOverview">總覽 (G)</button>
+        <button class="hud-btn" id="btnPrint">列印 / PDF</button>
+      </div>
+    </footer>
+  </div>
+
+  <div class="overview-modal" id="overviewModal">
+    <div style="max-width: 1440px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center;">
+      <h2 style="font-size: 26px; font-weight: 800;">投影片總覽 (Slide Overview)</h2>
+      <button class="hud-btn" id="btnCloseOv">關閉 (Esc)</button>
+    </div>
+    <div class="overview-grid" id="overviewGrid"></div>
+  </div>
+
+  <script>
+    /* =====================================================================
+       集中式簡報數據與文案物件 (DECK_DATA)
+       來源：wiki/papers/Yu2025-AirlineServiceRecovery.md
+             wiki/concepts/justice-theory.md
+             wiki/concepts/employee-empowerment.md
+             wiki/papers/VanVaerenbergh2019-ServiceRecoveryJourney.md
+       ===================================================================== */
+    const DECK_DATA = {
+      meta: {
+        authors: "Zhicheng Yu, Jingyan Zhou, Pingping Jiang, & Shang Liu (2025)",
+        journal: "International Journal of Contemporary Hospitality Management, 37(8), 2676–2693",
+        wikiSource: "wiki/papers/Yu2025-AirlineServiceRecovery.md",
+        audience: "研究生專題導讀"
+      },
+      sampleMetrics: [
+        { tag: "ARCHIVAL DATA · 2021.10–2022.09", value: "432 筆", desc: "中國領先航空線上客訴有效檔案（原始 480 筆，排除 48 筆未結案爭議）", tone: "bg-tangerine" },
+        { tag: "OTA CHANNEL SHARE", value: "396 筆", desc: "高達 91.7% 之檔案涉及經由代理商 / OTA 購票產生之跨組織協調", tone: "bg-mustard" },
+        { tag: "IN-DEPTH INTERVIEWS · 90–120 MIN", value: "11 場", desc: "橫跨航空線上/線下客服、機場值班主管與合作 OTA 人員（編碼信度 87%）", tone: "bg-sky" }
+      ],
+      failures: [
+        { rank: "01", en: "Refund complaints", zh: "退票與退款申訴", detail: "出現頻率最高；包含退票手續費爭議、退改政策爭議、退款進度延遲與特殊退票申請。", tone: "var(--tangerine)" },
+        { rank: "02", en: "Information asymmetry", zh: "資訊不對稱（關鍵驚人發現）", detail: "航班異動通知不足、細節不透明、航空通知遺漏與政策複雜難懂。", tone: "var(--mustard-yellow)" },
+        { rank: "03", en: "Flight problems", zh: "航班異常問題", detail: "航班取消、延誤與機型變更；屬嚴重度高、波及轉機與行程之「結果失誤」。", tone: "var(--red-passion)" },
+        { rank: "04", en: "Reservation & ticketing", zh: "訂位與票務系統", detail: "訂票系統異常與票價劇烈波動引發的不公平感與決策困擾。", tone: "var(--lavender)" },
+        { rank: "05", en: "Customer service complaints", zh: "客服人員互動申訴", detail: "員工態度不佳或處理低效；在航空檔案中反而遠不如過往文獻預期的顯著。", tone: "var(--tea)" }
+      ],
+      justiceMapping: [
+        { dim: "Distributive Justice 分配公平", strategies: "Monetary compensation (退費/額外損失補償)、Nonmonetary (哩程/升等)", finding: "對現金賠償極為保守：即便退票申訴也僅不到半數獲得金錢補償；非金錢補償極少。", tone: "bg-tangerine" },
+        { dim: "Procedural Justice 程序公平", strategies: "Quick response、Flexible handling、Follow-up", finding: "極度重視快速回應與追蹤；但受制於法規標準化，一線員工彈性極低。", tone: "bg-sky" },
+        { dim: "Interpersonal Justice 人際公平", strategies: "Showing empathy (同理心與禮貌安撫)", finding: "線上檔案極少出現；機場線下現場不可或缺，但「光靠同理心無法結案」。", tone: "bg-pink" },
+        { dim: "Informational Justice 資訊公平", strategies: "Providing explanation and suggestion (政策解釋＋解決指引)", finding: "全場最高頻策略！跨所有失誤類型皆廣泛使用，是取代高昂賠償的低成本樞紐。", tone: "bg-mustard" }
+      ],
+      notes: [
+        "開場可將本篇與上一篇 VanVaerenbergh2019 串聯：上週學到的 SRJ 研究呼籲『走出顧客問卷、改看服務提供者視角與多方組織網絡』，這篇 2025 IJCHM 論文就是標準示範。",
+        "點出三大研究缺口：1. 過去過度依賴顧客視角情境實驗；2. 公平理論究竟是三維還是四維（Informational Justice 是否獨立）；3. 多利害關係人（航空+OTA+機場）黑盒子。",
+        "解釋混合研究方法如何確保真實性與信度：480 筆排除 48 筆未結案後得 432 筆，搭配 2024–2025 年 11 場 90–120 分鐘多方訪談，雙編碼一致性達 87%。",
+        "強調產業差異：餐旅業 80% 失誤發生在入住期間的互動過程；航空業則是退票、航班取消等『結果失誤』為主，客服態度反而不如過去研究宣稱的顯著。",
+        "本頁核心理論翻轉：傳統認為資訊不對稱是廠商蓄意剝削，但 Yu et al. (2025) 證明常源於『顧客資訊超載』與『OTA 系統來不及同步』，雙方都是受害者。",
+        "可點擊上方按鈕切換 Sankey 流向規律：1. 現金補償高度集中在退票申訴（且不到一半）；2. 解釋與建議、快速回應、追蹤則平均支援各類失誤。",
+        "這是研究生必考的理論辯論（對應 wiki/concepts/justice-theory.md）：用 I-02 機場櫃檯訪談案例說明，為何光有同理心（人際公平）沒有清楚解釋（資訊公平）依然沒用。",
+        "破除教科書迷思：Migacz et al. (2018) 建議給超預期慷慨補償，但真實航空業根本賠不起高頻退票，改以低成本的資訊公平與快速回應作為主力。",
+        "逐步驟走過 Figure 3：航空公司『不盲從顧客的責任歸因』，先做內部歸因判斷，再依自己責任或 OTA 責任分流，機場則支援現場急難。",
+        "對應 wiki/concepts/employee-empowerment.md：對比飯店業高授權，航空業採取『法規優先、彈性其次』，並揭示 OTA IT 團隊更新政策不及被罰款的組織衝突。",
+        "四條給航空與平台管理者的可落地建議：簡化條款減負、多通路推播、分級低成本補救、建立 OTA 系統同步協定與合理授權邊界。",
+        "批判性思考收尾：提醒同學作者自己坦承排除 48 筆未解決爭議案（僅看成功案），正好與 VanVaerenbergh2019 的 Double Deviation 形成絕佳跨篇研究題目！"
+      ]
+    };
+
+    function renderSlides() {
+      const box = document.getElementById("scaleBox");
+
+      box.innerHTML = `
+        <!-- SLIDE 1: Cover (Ref 5 Poster) -->
+        <section class="slide theme-tea active" data-title="重思航空服務失誤與跨組織補救">
+          <div class="poster-grid">
+            <div>
+              <div class="poster-pill">
+                <span class="ed-dot dot-mustard"></span>
+                <span>${DECK_DATA.meta.audience} · SERVICE RECOVERY LLM WIKI</span>
+              </div>
+              <h1 class="poster-h1">重思航空服務失誤<br />與跨組織補救流程</h1>
+              <div class="poster-en">Rethinking Service Failure and Recovery Process: Insights from a Leading Airline in China</div>
+              <div class="poster-quote">
+                過去研究多停留在「顧客問卷」，忽略企業端的營運限制。本研究以中國領先航空 <b>432 筆真實客訴檔案</b>與 <b>11 場航空／OTA／機場深度訪談</b>揭露：<b>非故意資訊不對稱</b>才是核心痛點，而低成本的<b>「資訊公平 (Informational Justice)」</b>遠比撒錢賠償更常用且關鍵。
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; align-items:center; justify-content:center;">
+              <svg viewBox="0 0 360 440" width="340" height="415" aria-label="432 records and 11 interviews poster motif">
+                <circle cx="180" cy="175" r="144" fill="none" stroke="var(--seashell)" stroke-width="2" stroke-dasharray="6 8" />
+                <circle cx="180" cy="175" r="102" fill="var(--mustard-yellow)" />
+                <text x="180" y="168" text-anchor="middle" font-family="Arial, sans-serif" font-size="54" font-weight="900" fill="var(--muted-black)">432</text>
+                <text x="180" y="206" text-anchor="middle" font-family="Arial, sans-serif" font-size="16" font-weight="800" fill="var(--muted-black)">RECORDS · 11 INTERVIEWS</text>
+                <circle cx="64" cy="95" r="14" fill="var(--tangerine)" />
+                <circle cx="296" cy="95" r="14" fill="var(--sky)" />
+                <circle cx="180" cy="318" r="14" fill="var(--pink-quartz)" />
+                <line x1="56" y1="376" x2="304" y2="376" stroke="var(--pink-quartz)" stroke-width="3" />
+                <text x="180" y="408" text-anchor="middle" font-family="Arial, sans-serif" font-size="13.5" font-weight="700" letter-spacing="2.5" fill="var(--seashell)">PROVIDER PERSPECTIVE · 4D JUSTICE</text>
+              </svg>
+            </div>
+          </div>
+          <div class="cover-meta-bar">
+            <div><span class="meta-label">Authors</span>${DECK_DATA.meta.authors}</div>
+            <div><span class="meta-label">Publication</span>${DECK_DATA.meta.journal}</div>
+            <div><span class="meta-label">Wiki Source</span>${DECK_DATA.meta.wikiSource}</div>
+          </div>
+        </section>
+
+        <!-- SLIDE 2: Research Motivation & 3 Gaps (Ref 7 Dark) -->
+        <section class="slide theme-dark" data-title="研究動機：走出顧客問卷的三大缺口">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tangerine"></span>01 / RESEARCH MOTIVATION &amp; GAPS</div>
+              <h2 class="ed-title">為何需要走出「顧客情境問卷」重看航空服務補救？</h2>
+            </div>
+            <div class="ed-page-tag">02 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 0.36fr 0.64fr; gap:24px; align-items:stretch;">
+              <div class="kpi-block bg-tangerine">
+                <span class="kpi-capsule">KOC (2019) · 沉默多數</span>
+                <div>
+                  <div class="kpi-mega">僅 4%</div>
+                  <div style="font-size:18px; font-weight:700; line-height:1.45;">不滿顧客會主動向企業抱怨；航空業失誤更因財務損失與行程中斷而格外嚴重（Migacz et al. 2018）。</div>
+                </div>
+              </div>
+              <div class="dark-outline-panel" style="justify-content:center;">
+                <span class="panel-tag-dark" style="border-color: var(--sky); color: var(--sky);">跨篇對話 · 回應 Van Vaerenbergh et al. (2019)</span>
+                <h3 style="font-size:23px; font-weight:800; margin-top:4px;">本研究精準填補的三個既有研究缺口</h3>
+                <ul class="ed-list">
+                  <li><b>方法與視角失衡</b>：過去過度依賴「顧客視角情境實驗與問卷」，缺乏服務提供者端的真實檔案證據（Grégoire &amp; Mattila 2021; Van Vaerenbergh et al. 2019）。</li>
+                  <li><b>公平理論維度爭議</b>：究竟是「三維」還是應依 Greenberg (1993)、Colquitt (2001) 拆分出獨立的第四維「資訊公平 (Informational Justice)」？</li>
+                  <li><b>多方網絡黑盒子</b>：航空訂票與處理橫跨航空公司、OTA 與機場，既有文獻幾乎未探討多組織協作與衝突。</li>
+                </ul>
+              </div>
+            </div>
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:24px;">
+              <div class="kpi-block bg-mustard" style="padding:20px 26px;">
+                <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">LITERATURE CONTROVERSY · 金錢補償爭議</div>
+                <div style="font-size:16px; font-weight:700; line-height:1.45; margin-top:6px;">Migacz et al. (2018) 主張高賠償最有效，但 Chang &amp; Chang (2010) 卻發現航空業分配公平對補救後滿意度無顯著影響。</div>
+              </div>
+              <div class="kpi-block bg-sky" style="padding:20px 26px;">
+                <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">LITERATURE CONTROVERSY · 解釋效果分歧</div>
+                <div style="font-size:16px; font-weight:700; line-height:1.45; margin-top:6px;">許多研究仍把資訊公平混入互動公平，導致「提供解釋 (Explanation)」的效果結論互相矛盾（Liao 2007; Mattila 2006）。</div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2676–2680 ｜ 概念連結：wiki/concepts/justice-theory.md</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 3: Mixed-Methods Design (Ref 1 Nodes & Flow) -->
+        <section class="slide theme-light" data-title="混合方法設計：432 筆檔案 × 11 場訪談">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tea"></span>02 / MIXED-METHODS DESIGN</div>
+              <h2 class="ed-title">研究設計：營運客訴檔案 × 多方利害關係人深度訪談</h2>
+            </div>
+            <div class="ed-page-tag">03 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: repeat(3, 1fr); gap:20px;">
+              ${DECK_DATA.sampleMetrics.map((m) => `
+                <div class="kpi-block ${m.tone}" style="min-height: 210px;">
+                  <span class="kpi-capsule">${m.tag}</span>
+                  <div>
+                    <div class="kpi-mega">${m.value}</div>
+                    <div style="font-size:16px; font-weight:700; line-height:1.45;">${m.desc}</div>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+
+            <div class="flat-box" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-family:var(--font-en); font-size:13px; font-weight:800; letter-spacing:0.08em;">ANALYTICAL PIPELINE · 雙來源編碼與視覺化程序</span>
+                <span style="background:var(--lavender); padding:4px 14px; border-radius:999px; font-size:12.5px; font-weight:800;">NVivo 20 · Braun &amp; Clarke (2006) 六階段主題分析</span>
+              </div>
+              <svg viewBox="0 0 1360 220" width="100%" height="auto" aria-label="Mixed methods analytical pipeline">
+                <line x1="110" y1="88" x2="1250" y2="88" stroke="var(--muted-black)" stroke-width="2.5" />
+                <circle cx="110" cy="88" r="24" fill="var(--tangerine)" stroke="var(--muted-black)" stroke-width="2.5" />
+                <text x="110" y="94" text-anchor="middle" font-family="Arial" font-size="16" font-weight="900" fill="var(--muted-black)">01</text>
+                <text x="110" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">480 筆原始檔案</text>
+                <text x="110" y="164" text-anchor="middle" font-size="13.5" fill="var(--muted-black)">排除 48 筆未結案爭議</text>
+
+                <circle cx="410" cy="88" r="24" fill="var(--mustard-yellow)" stroke="var(--muted-black)" stroke-width="2.5" />
+                <text x="410" y="94" text-anchor="middle" font-family="Arial" font-size="16" font-weight="900" fill="var(--muted-black)">02</text>
+                <text x="410" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">432 筆有效樣本</text>
+                <text x="410" y="164" text-anchor="middle" font-size="13.5" fill="var(--muted-black)">萃取 5 類失誤 × 7 類補救</text>
+
+                <circle cx="710" cy="88" r="24" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2.5" />
+                <text x="710" y="94" text-anchor="middle" font-family="Arial" font-size="16" font-weight="900" fill="var(--muted-black)">03</text>
+                <text x="710" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">11 場深度訪談</text>
+                <text x="710" y="164" text-anchor="middle" font-size="13.5" fill="var(--muted-black)">航空／OTA／機場三方交叉驗證</text>
+
+                <circle cx="990" cy="88" r="24" fill="var(--pink-quartz)" stroke="var(--muted-black)" stroke-width="2.5" />
+                <text x="990" y="94" text-anchor="middle" font-family="Arial" font-size="16" font-weight="900" fill="var(--muted-black)">04</text>
+                <text x="990" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">獨立雙人編碼</text>
+                <text x="990" y="164" text-anchor="middle" font-size="13.5" fill="var(--muted-black)">一致性信度 (Agreement) = 87%</text>
+
+                <circle cx="1250" cy="88" r="24" fill="var(--tea)" stroke="var(--muted-black)" stroke-width="2.5" />
+                <text x="1250" y="94" text-anchor="middle" font-family="Arial" font-size="16" font-weight="900" fill="var(--seashell)">05</text>
+                <text x="1250" y="140" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Sankey + 流程圖</text>
+                <text x="1250" y="164" text-anchor="middle" font-size="13.5" fill="var(--muted-black)">量化流量與建立跨組織模型</text>
+              </svg>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2680–2683（注：樣本取自第二作者任職之中國南方航空四川分公司授權檔案）</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 4: 5 Failure Themes vs Hospitality (Ref 3 Asymmetric) -->
+        <section class="slide theme-light" data-title="五大服務失誤：打破餐旅直覺">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-red"></span>03 / FIVE SERVICE FAILURE THEMES</div>
+              <h2 class="ed-title">航空業五大服務失誤主題：打破餐旅業直覺</h2>
+            </div>
+            <div class="ed-page-tag">04 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1.35fr 0.65fr; gap:28px; flex:1;">
+              <div style="display:flex; flex-direction:column; justify-content:space-between; gap:10px;">
+                ${DECK_DATA.failures.map((f) => `
+                  <div style="display:grid; grid-template-columns: 56px 260px 1fr; align-items:center; gap:16px; padding:14px 18px; border-left: 6px solid ${f.tone}; background: var(--surface-light-tint);">
+                    <span style="font-family:var(--font-en); font-size:24px; font-weight:900;">${f.rank}</span>
+                    <div>
+                      <div style="font-size:18px; font-weight:800;">${f.zh}</div>
+                      <div style="font-family:var(--font-en); font-size:12.5px; font-weight:700; opacity:0.75;">${f.en}</div>
+                    </div>
+                    <div style="font-size:15px; line-height:1.48;">${f.detail}</div>
+                  </div>
+                `).join("")}
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:18px; justify-content:space-between;">
+                <div class="bg-tea" style="padding:26px 28px; flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                  <span style="font-family:var(--font-en); font-size:12px; font-weight:800; color:var(--mustard-yellow); letter-spacing:0.08em;">SECTOR CONTRAST · 航空 vs. 餐旅</span>
+                  <div>
+                    <h3 style="font-size:24px; font-weight:900; margin:10px 0 12px;">「結果失誤」主導航空業</h3>
+                    <p style="font-size:15.5px; line-height:1.58;">飯店業有 <b>80%</b> 失誤發生於入住互動過程（服務態度、清潔、設施；Hu et al. 2019）。相反地，航空業以退票損失與航班取消等<b>嚴重結果失誤 (Outcome failures)</b> 為主，直接波及旅客後續行程與財務。</p>
+                  </div>
+                </div>
+                <div class="flat-box bg-pink">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">SURPRISING FINDING · 顛覆既有認知</div>
+                  <h4 style="font-size:19px; font-weight:800; margin:6px 0;">員工態度並非最主要抱怨來源</h4>
+                  <p style="font-size:14.5px; line-height:1.5;">不同於 Herjanto et al. (2022) 主張員工態度是主因，本研究中 <b>Customer service complaints</b> 佔比相對低迷，真正引爆不滿的是退票與資訊落差。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2679, 2683–2684</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 5: Unintentional Two-Sided Information Asymmetry (Ref 2 Curly Braces) -->
+        <section class="slide theme-light" data-title="關鍵機制：非故意雙邊資訊不對稱">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>04 / KEY DISCOVERY: INFORMATION ASYMMETRY</div>
+              <h2 class="ed-title">資訊不對稱不是蓄意剝削，而是「雙邊都是受害者」</h2>
+            </div>
+            <div class="ed-page-tag">05 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr 70px 0.95fr; gap:18px; align-items:center; flex:1;">
+              <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="flat-box bg-mustard">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">CAUSE A · 顧客端因素</div>
+                  <h3 style="font-size:22px; font-weight:900; margin:6px 0 10px;">資訊超載 (Information Overload) 與漏訊</h3>
+                  <p style="font-size:15.5px; line-height:1.55;">數位購票頁面充斥過多複雜條款與細則，導致顧客無法吸收關鍵退改規則，甚至忽略平台發送的航班異動通知（訪談 I-04、I-06）。</p>
+                </div>
+                <div class="flat-box bg-sky">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">CAUSE B · 通路端因素</div>
+                  <h3 style="font-size:22px; font-weight:900; margin:6px 0 10px;">OTA 系統介面更新延遲</h3>
+                  <p style="font-size:15.5px; line-height:1.55;">航空公司更新官網退票政策後要求 OTA 同步，但 OTA IT 部門常因任務繁重無法即時更新介面，造成前端顯示過時資訊（訪談 I-04、I-06）。</p>
+                </div>
+              </div>
+
+              <!-- Vertical SVG Curly Brace -->
+              <svg viewBox="0 0 60 360" width="60" height="340" aria-hidden="true">
+                <path d="M 10 14 Q 34 14 34 44 L 34 152 Q 34 180 54 180 Q 34 180 34 208 L 34 316 Q 34 346 10 346" fill="none" stroke="var(--muted-black)" stroke-width="3" />
+              </svg>
+
+              <div class="bg-black" style="padding:32px 34px; height:100%; display:flex; flex-direction:column; justify-content:space-between;">
+                <span class="panel-tag-dark" style="border-color:var(--tangerine); color:var(--tangerine);">THEORETICAL REFRAME · 推翻傳統假設</span>
+                <div>
+                  <h3 style="font-size:28px; font-weight:900; line-height:1.3; margin-bottom:16px;">非故意雙邊資訊不對稱<br /><span style="color:var(--mustard-yellow); font-size:20px;">Unintentional Two-Sided Asymmetry</span></h3>
+                  <ul class="ed-list">
+                    <li><b>傳統觀點</b>：資訊不對稱常被解讀為服務提供者刻意隱瞞以自利剝削顧客。</li>
+                    <li><b>本研究發現（呼應 Kauppi et al. 2024）</b>：在數位時代，「資訊過多」反而干擾核心通知傳遞；<b>顧客與航空公司雙方皆是資訊不對稱的受害者</b>。</li>
+                  </ul>
+                </div>
+                <div style="border-top:1px solid var(--line-on-dark); padding-top:14px; font-size:14.5px; color:var(--sky);">
+                  關鍵管理含義：解決資訊不對稱不能靠「再加更多條款」，而是要「簡化重點＋跨平台即時同步」。
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), p. 2684, 2688, 2690</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 6: Sankey Diagram Patterns (Ref 7 Dark + Interactive Highlight) -->
+        <section class="slide theme-dark" data-title="桑基圖洞察：失誤與策略的強弱連線">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-sky"></span>05 / SANKEY FLOW PATTERNS (FIGURE 2)</div>
+              <h2 class="ed-title">桑基圖流向揭秘：哪種失誤配對哪種補救策略？</h2>
+            </div>
+            <div class="ed-page-tag">06 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:flex; gap:10px; align-items:center;" id="sankeyFilters">
+              <span style="font-size:13px; opacity:0.8; margin-right:6px;">點選聚焦模式：</span>
+              <button class="pill-btn active" data-sk="all">全部核心流向</button>
+              <button class="pill-btn" data-sk="refund">聚焦：退票申訴 → 補償與解釋</button>
+              <button class="pill-btn" data-sk="universal">聚焦：跨失誤通用策略（資訊/程序）</button>
+            </div>
+
+            <div style="display:grid; grid-template-columns: 1.15fr 0.85fr; gap:24px; flex:1;">
+              <div class="dark-outline-panel" style="justify-content:center;">
+                <svg viewBox="0 0 760 430" width="100%" height="auto" aria-label="Simplified Sankey pattern diagram from Figure 2">
+                  <!-- Left Nodes: Failures -->
+                  <rect x="20" y="20" width="210" height="118" rx="10" fill="var(--mustard-yellow)" />
+                  <text x="125" y="74" text-anchor="middle" font-size="17" font-weight="900" fill="var(--muted-black)">Refund complaints</text>
+                  <text x="125" y="98" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--muted-black)">最頻繁之服務失誤</text>
+
+                  <rect x="20" y="154" width="210" height="72" rx="10" fill="var(--tangerine)" />
+                  <text x="125" y="196" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">Information asymmetry</text>
+
+                  <rect x="20" y="242" width="210" height="58" rx="10" fill="var(--pink-quartz)" />
+                  <text x="125" y="276" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--muted-black)">Flight problems</text>
+
+                  <rect x="20" y="316" width="210" height="46" rx="10" fill="var(--lavender)" />
+                  <text x="125" y="344" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--muted-black)">Reservation &amp; CS</text>
+
+                  <!-- Right Nodes: Strategies -->
+                  <rect x="520" y="20" width="220" height="74" rx="10" fill="var(--sky)" />
+                  <text x="630" y="62" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--muted-black)">Follow-up / Quick response</text>
+
+                  <rect x="520" y="110" width="220" height="92" rx="10" fill="var(--tangerine)" />
+                  <text x="630" y="150" text-anchor="middle" font-size="16" font-weight="900" fill="var(--muted-black)">Monetary compensation</text>
+                  <text x="630" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">退票案中也僅不到一半獲得</text>
+
+                  <rect x="520" y="218" width="220" height="132" rx="10" fill="var(--tea)" stroke="var(--seashell)" stroke-width="1.5" />
+                  <text x="630" y="278" text-anchor="middle" font-size="17" font-weight="900" fill="var(--seashell)">Explanation &amp; suggestion</text>
+                  <text x="630" y="304" text-anchor="middle" font-size="13.5" font-weight="700" fill="var(--mustard-yellow)">全場最核心高頻策略 (Informational)</text>
+
+                  <rect x="520" y="366" width="220" height="44" rx="10" fill="var(--pink-quartz)" />
+                  <text x="630" y="393" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--muted-black)">Empathy / Flexible / Nonmonetary</text>
+
+                  <!-- Flows -->
+                  <path d="M 230 68 C 360 68, 380 154, 520 154" fill="none" stroke="var(--tangerine)" stroke-width="22" opacity="0.88" />
+                  <path d="M 230 108 C 360 108, 380 248, 520 248" fill="none" stroke="var(--mustard-yellow)" stroke-width="16" opacity="0.85" />
+                  <path d="M 230 190 C 370 190, 390 282, 520 282" fill="none" stroke="var(--sky)" stroke-width="18" opacity="0.85" />
+                  <path d="M 230 270 C 370 270, 390 314, 520 314" fill="none" stroke="var(--pink-quartz)" stroke-width="10" opacity="0.78" />
+                  <path d="M 230 338 C 370 338, 390 334, 520 334" fill="none" stroke="var(--lavender)" stroke-width="8" opacity="0.78" />
+                  <path d="M 230 42 C 370 42, 390 52, 520 52" fill="none" stroke="var(--sky)" stroke-width="8" opacity="0.7" />
+                </svg>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:16px; justify-content:space-between;">
+                <div class="kpi-block bg-mustard sankey-card" data-group="refund">
+                  <span class="kpi-capsule">PATTERN 01 · 金錢補償高度集中但保守</span>
+                  <div style="font-size:16px; font-weight:700; line-height:1.5; margin-top:10px;">
+                    退票申訴與「金錢補償」之間存在極強流向（其他失誤則極弱）；但即便在退票案中，<b>獲得金錢補償的比例仍不到一半</b>。
+                  </div>
+                </div>
+                <div class="kpi-block bg-sky sankey-card" data-group="universal">
+                  <span class="kpi-capsule">PATTERN 02 · 資訊公平為跨失誤樞紐</span>
+                  <div style="font-size:16px; font-weight:700; line-height:1.5; margin-top:10px;">
+                    <b>提供解釋與建議 (Explanation &amp; suggestion)</b> 是最常被使用的策略，不僅解資訊不對稱，在退票申訴與航班異常中也扮演關鍵角色。
+                  </div>
+                </div>
+                <div class="dark-outline-panel sankey-card" data-group="universal" style="padding:20px 24px;">
+                  <div style="font-size:15.5px; line-height:1.52;">
+                    <b>PATTERN 03 · 程序公平均衡支援</b>：不同於金錢補償只集中於退票，<b>快速回應 (Quick response)</b> 與<b>追蹤 (Follow-up)</b> 平均應用於五大失誤。
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2682–2683 (Figure 2), 2685</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 7: 3D vs 4D Justice Theory (Swiss Matrix) -->
+        <section class="slide theme-light" data-title="理論攻防：為何獨立出第四維「資訊公平」？">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-lavender"></span>06 / JUSTICE THEORY DIMENSIONALITY</div>
+              <h2 class="ed-title">理論攻防：公平理論應拆分為「四維」，而非傳統「三維」</h2>
+            </div>
+            <div class="ed-page-tag">07 / 12</div>
+          </div>
+          <div class="ed-body">
+            <table class="swiss-table">
+              <thead>
+                <tr>
+                  <th style="width: 24%;">理論爭點</th>
+                  <th style="width: 38%;">傳統三維架構 (Smith et al. 1999; Gelbrich &amp; Roschk 2011)</th>
+                  <th style="width: 38%;">延伸四維架構 (Greenberg 1993; Colquitt 2001; Yu 2025)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><b>結構拆解方式</b></td>
+                  <td>將所有互動溝通統包進單一構念 <b>Interactional Justice（互動公平）</b>，與分配公平、程序公平並列。</td>
+                  <td>將互動公平拆分為獨立的 <b>Interpersonal Justice（人際公平）</b> 與 <b>Informational Justice（資訊公平）</b>。</td>
+                </tr>
+                <tr>
+                  <td><b>實務行為焦點</b></td>
+                  <td>容易把「態度客氣有同理心」與「講清楚政策原因與解法」混為一談，造成測量混淆。</td>
+                  <td><b>人際</b>＝真誠、禮貌、安撫情緒；<b>資訊</b>＝政策透明、原因說明與後續建議，兩者前因後果皆不同。</td>
+                </tr>
+                <tr>
+                  <td><b>Yu et al. (2025) 實證證據</b></td>
+                  <td colspan="2" style="background: var(--sky);">
+                    <b>雙重實證支持拆分（線上檔案 × 線下機場訪談）</b>：線上檔案幾乎看不到同理心表達，卻大量依賴政策解釋；線下機場即使員工態度極為禮貌同理，<b>若無法講清延誤原因與改簽途徑，仍不足以解決問題</b>。
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+
+            <div class="flat-box bg-tea" style="color:var(--seashell); display:grid; grid-template-columns: 220px 1fr; gap:24px; align-items:center;">
+              <div>
+                <span style="background:var(--mustard-yellow); color:var(--muted-black); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;">訪談實證 · I-02</span>
+                <h4 style="font-size:20px; font-weight:800; margin-top:8px;">機場櫃檯真實情境</h4>
+              </div>
+              <p style="font-size:16.5px; line-height:1.58;">
+                「線下最常見的就是航班取消，大批旅客圍在櫃檯前。我們的首要任務是安撫穩定情緒（Interpersonal），但<b>真正解決問題的關鍵，是給予清晰解釋並指引他們如何改簽其他航班（Informational）</b>。」
+              </p>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2678, 2685–2686, 2689 ｜ 概念頁：wiki/concepts/justice-theory.md</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 8: 4 Justice Dimensions Empirical Truth (Ref 3 Columns) -->
+        <section class="slide theme-light" data-title="航空業補救真相：保守賠償 vs. 低成本解釋">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tangerine"></span>07 / FOUR DIMENSIONS IN PRACTICE</div>
+              <h2 class="ed-title">四維公平策略在航空業實務的真實樣貌</h2>
+            </div>
+            <div class="ed-page-tag">08 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); grid-template-rows: 1fr 1fr; gap:20px; flex:1;">
+              ${DECK_DATA.justiceMapping.map((j, i) => `
+                <div class="flat-box ${j.tone}" style="display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+                      <span style="font-family:var(--font-en); font-size:24px; font-weight:900;">0${i + 1}</span>
+                      <span style="border:1.5px solid var(--muted-black); padding:3px 12px; border-radius:999px; font-size:12.5px; font-weight:700;">${j.dim}</span>
+                    </div>
+                    <h3 style="font-size:18.5px; font-weight:800; margin-bottom:8px;">策略項目：${j.strategies}</h3>
+                  </div>
+                  <p style="font-size:15.5px; line-height:1.52; font-weight:600;">${j.finding}</p>
+                </div>
+              `).join("")}
+            </div>
+            <div class="flat-box" style="background:var(--surface-light-tint); display:flex; justify-content:space-between; align-items:center; padding:14px 24px;">
+              <span style="font-size:15.5px;"><b>與 VanVaerenbergh2019 跨篇連結</b>：回應組合研究顯示「給錢沒道歉」會讓人覺得被收買（Wirtz &amp; Mattila 2004）；航空實務進一步證實「解釋＋建議」能直接降低財務負擔。</span>
+              <span style="font-family:var(--font-en); font-size:12.5px; font-weight:800;">COST-EFFECTIVE</span>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2684–2686, 2689–2690</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 9: Multi-Stakeholder Recovery Process Framework (Ref 1 Diagram) -->
+        <section class="slide theme-light" data-title="跨組織補救流程 (Figure 3)">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-tea"></span>08 / PROCESS FRAMEWORK (FIGURE 3)</div>
+              <h2 class="ed-title">跨組織服務補救流程：Airline × OTA × Airport</h2>
+            </div>
+            <div class="ed-page-tag">09 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div class="flat-box" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span style="font-size:15px; font-weight:800;">核心特徵：航空公司<b>不盲從顧客的責任歸因</b>，而是獨立判斷歸屬後分流處理，且全程承擔最終補救責任</span>
+                <span style="background:var(--mustard-yellow); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:800;">Kauppi et al. (2024)</span>
+              </div>
+
+              <svg viewBox="0 0 1360 470" width="100%" height="auto" aria-label="Airline multi-stakeholder recovery process">
+                <!-- Top Intake -->
+                <rect x="440" y="10" width="480" height="58" rx="10" fill="var(--muted-black)" />
+                <text x="680" y="36" text-anchor="middle" font-size="16" font-weight="800" fill="var(--seashell)">收到客訴：評估失誤原因、理解顧客歸因與訴求</text>
+                <text x="680" y="57" text-anchor="middle" font-size="13" fill="var(--mustard-yellow)">Complaints Received → Initial Assessment</text>
+
+                <line x1="680" y1="68" x2="680" y2="96" stroke="var(--muted-black)" stroke-width="2.5" />
+                <rect x="520" y="96" width="320" height="44" rx="22" fill="var(--sky)" stroke="var(--muted-black)" stroke-width="2" />
+                <text x="680" y="123" text-anchor="middle" font-size="15.5" font-weight="800" fill="var(--muted-black)">航空公司內部獨立歸因判斷</text>
+
+                <!-- Left Branch: Airline -->
+                <path d="M 520 118 L 320 118 L 320 156" fill="none" stroke="var(--muted-black)" stroke-width="2.5" />
+                <rect x="170" y="156" width="300" height="46" rx="8" fill="var(--tea)" />
+                <text x="320" y="184" text-anchor="middle" font-size="16" font-weight="800" fill="var(--seashell)">責任歸屬：Airline 航空公司</text>
+
+                <line x1="320" y1="202" x2="320" y2="232" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="150" y="232" width="340" height="44" rx="8" fill="var(--seashell)" stroke="var(--muted-black)" stroke-width="2" />
+                <text x="320" y="259" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--muted-black)">訴求是否挑戰既有政策法規？</text>
+
+                <!-- Airline No vs Yes -->
+                <path d="M 220 276 L 145 316" fill="none" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="30" y="316" width="230" height="66" rx="8" fill="var(--mustard-yellow)" />
+                <text x="145" y="342" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--muted-black)">否 (合規)：依政策補償</text>
+                <text x="145" y="365" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">→ 結案 (Settled)</text>
+
+                <path d="M 420 276 L 485 316" fill="none" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="330" y="316" width="310" height="66" rx="8" fill="var(--tangerine)" />
+                <text x="485" y="340" text-anchor="middle" font-size="14" font-weight="800" fill="var(--muted-black)">是 (超規)：先依公開政策詳細解釋</text>
+                <text x="485" y="364" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">顧客接受→結案 ｜ 拒絕→上報總部彈性處理</text>
+
+                <!-- Airport Collaborator -->
+                <line x1="145" y1="382" x2="145" y2="412" stroke="var(--tea)" stroke-width="2" stroke-dasharray="4 4" />
+                <rect x="30" y="412" width="610" height="46" rx="8" fill="var(--seashell)" stroke="var(--tea)" stroke-width="2" />
+                <text x="335" y="440" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--tea)">機場 Airport 現場協作：旺季行李延誤、現場航班異動與急難支援</text>
+
+                <!-- Right Branch: OTA -->
+                <path d="M 840 118 L 1040 118 L 1040 156" fill="none" stroke="var(--muted-black)" stroke-width="2.5" />
+                <rect x="890" y="156" width="300" height="46" rx="8" fill="var(--lavender)" stroke="var(--muted-black)" stroke-width="2" />
+                <text x="1040" y="184" text-anchor="middle" font-size="16" font-weight="800" fill="var(--muted-black)">責任歸屬：OTA 線上旅遊平台</text>
+
+                <line x1="1040" y1="202" x2="1040" y2="232" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="870" y="232" width="340" height="44" rx="8" fill="var(--seashell)" stroke="var(--muted-black)" stroke-width="2" />
+                <text x="1040" y="259" text-anchor="middle" font-size="14.5" font-weight="800" fill="var(--muted-black)">核實 OTA 是否對失誤負責？</text>
+
+                <path d="M 940 276 L 865 316" fill="none" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="710" y="316" width="300" height="90" rx="8" fill="var(--pink-quartz)" />
+                <text x="860" y="342" text-anchor="middle" font-size="14" font-weight="800" fill="var(--muted-black)">是：OTA 依政策補償結案</text>
+                <text x="860" y="366" text-anchor="middle" font-size="13" fill="var(--muted-black)">若為系統介面未顯示最新政策：</text>
+                <text x="860" y="388" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">OTA 更新系統 ＋ Airline 監督審查</text>
+
+                <path d="M 1140 276 L 1190 316" fill="none" stroke="var(--muted-black)" stroke-width="2" />
+                <rect x="1035" y="316" width="300" height="90" rx="8" fill="var(--seashell)" stroke="var(--muted-black)" stroke-width="2" />
+                <text x="1185" y="344" text-anchor="middle" font-size="14" font-weight="800" fill="var(--muted-black)">否：OTA 蒐證並呈報航空</text>
+                <text x="1185" y="370" text-anchor="middle" font-size="13" fill="var(--muted-black)">由航空向顧客進一步解釋</text>
+                <text x="1185" y="392" text-anchor="middle" font-size="13" font-weight="700" fill="var(--muted-black)">→ 結案 (Settled)</text>
+              </svg>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2686–2688 (Figure 3)</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 10: Regulation First & Airline-OTA Tension (Ref 4 Quotes) -->
+        <section class="slide theme-light" data-title="組織張力：法規優先與航空–OTA 衝突">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-pink"></span>09 / EMPOWERMENT &amp; INTERORGANIZATIONAL TENSION</div>
+              <h2 class="ed-title">「法規優先、彈性其次」與航空–OTA 跨組織衝突</h2>
+            </div>
+            <div class="ed-page-tag">10 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 1fr 1fr; gap:28px; flex:1;">
+              <div class="bg-tea" style="padding:28px 32px; display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <span class="quote-glyph">“</span>
+                  <p style="font-family:var(--font-quote); font-size:21px; line-height:1.58; font-weight:700;">
+                    我們的權限非常有限，特別是線上客訴處理。必須嚴格遵守規定；若要給出超規補償，必須上報總部客服部門核准。
+                  </p>
+                  <div style="font-size:14px; margin-top:12px; color:var(--mustard-yellow);">— I-01 航空公司客服主管</div>
+                </div>
+                <div style="border-top:1px solid var(--line-on-dark); padding-top:16px; font-size:15.5px; line-height:1.55;">
+                  <b>產業邊界對照 (employee-empowerment.md)</b>：餐旅業鼓勵一線彈性（Kim &amp; So 2023），航空業卻強調<b>「Regulation first, flexibility second」</b>以確保跨顧客一致公平、降低任意裁量風險（Hewagama et al. 2019）。
+                </div>
+              </div>
+
+              <div style="display:flex; flex-direction:column; gap:20px; justify-content:space-between;">
+                <div class="flat-box bg-tangerine" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+                  <div>
+                    <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">INTERORGANIZATIONAL TENSION · 訪談實錄 I-06</div>
+                    <h3 style="font-size:22px; font-weight:900; margin:8px 0 12px;">OTA 技術團隊更新不及，遭客訴又被航空罰款</h3>
+                    <p style="font-size:16.5px; line-height:1.58; font-weight:600;">
+                      「最近我們的 IT 同事因為更新任務太多，來不及即時上線航空剛推出的最新退改政策，結果同時引發顧客投訴與航空公司的罰款。」
+                    </p>
+                  </div>
+                  <div style="font-size:14.5px; border-top:1px solid var(--line-on-light); padding-top:12px;">
+                    跨組織協調本身也會拉長處理時間、增加延誤風險（p. 2688）。
+                  </div>
+                </div>
+
+                <div class="flat-box bg-lavender">
+                  <h4 style="font-size:18px; font-weight:800; margin-bottom:6px;">連結 VanVaerenbergh2019 第 113–115 頁</h4>
+                  <p style="font-size:15px; line-height:1.5;">實證回應前文所指「多方服務網絡 (Multiactor network)」的歸因模糊與跨機構資訊孤島挑戰。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2685, 2687–2688 ｜ 概念頁：wiki/concepts/employee-empowerment.md</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 11: Practical Implications (Ref 7 Dark Action Cards) -->
+        <section class="slide theme-dark" data-title="實務管理建議：資訊透明、分級補償與協定">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>10 / PRACTICAL IMPLICATIONS</div>
+              <h2 class="ed-title">航空與平台管理者的四大可落地實務建議</h2>
+            </div>
+            <div class="ed-page-tag">11 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: repeat(2, 1fr); gap:22px; flex:1;">
+              <div class="kpi-block bg-mustard">
+                <span class="kpi-capsule">ACTION 01 · 解決資訊不對稱</span>
+                <div>
+                  <h3 style="font-size:23px; font-weight:900; margin-bottom:8px;">簡化政策溝通與多通路即時推播</h3>
+                  <p style="font-size:15.5px; line-height:1.55; font-weight:600;">改用條列與 FAQ 視覺化標示關鍵退改條款，減少資訊超載；透過簡訊、Email 與 App 同步發送異動通知。</p>
+                </div>
+              </div>
+              <div class="kpi-block bg-sky">
+                <span class="kpi-capsule">ACTION 02 · 跨組織標準協定</span>
+                <div>
+                  <h3 style="font-size:23px; font-weight:900; margin-bottom:8px;">建立航空與 OTA 系統同步標準協議</h3>
+                  <p style="font-size:15.5px; line-height:1.55; font-weight:600;">制定標準化政策更新接口與時間表，消弭不同訂票平台之間顯示政策不一致造成的無謂客訴。</p>
+                </div>
+              </div>
+              <div class="dark-outline-panel" style="justify-content:space-between;">
+                <span class="panel-tag-dark" style="border-color:var(--tangerine); color:var(--tangerine);">ACTION 03 · 成本可控之分級補救</span>
+                <div>
+                  <h3 style="font-size:22px; font-weight:800; margin-bottom:8px;">分級補償與低成本資訊公平訓練</h3>
+                  <p style="font-size:15.5px; line-height:1.55;">依「失誤嚴重度 × 責任歸屬」設計分級補償（含座位升等）；訓練員工不只說出「規定是什麼 (What)」，更要同理地說明「為何有此規定 (Why)」與「如何適用個案 (How)」，並附官方政策連結。</p>
+                </div>
+              </div>
+              <div class="dark-outline-panel" style="justify-content:space-between;">
+                <span class="panel-tag-dark" style="border-color:var(--pink-quartz); color:var(--pink-quartz);">ACTION 04 · 法規與彈性平衡</span>
+                <div>
+                  <h3 style="font-size:22px; font-weight:800; margin-bottom:8px;">在明確指引下授權與定期檢討條款</h3>
+                  <p style="font-size:15.5px; line-height:1.55;">在維持程序一致性前提下，於例外情境給予前線清晰授權範圍；並定期依據客訴回饋修訂過度僵化的規範。</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源：Yu et al. (2025), pp. 2690–2691</span>
+            <span>SERVICE RECOVERY LLM WIKI</span>
+          </div>
+        </section>
+
+        <!-- SLIDE 12: Limitations, Cross-Paper Synthesis & Seminar (Ref 4 & 5 Closing) -->
+        <section class="slide theme-tea" data-title="研究限制、跨篇對話與課堂討論">
+          <div class="ed-header">
+            <div>
+              <div class="ed-kicker"><span class="ed-dot dot-mustard"></span>11 / LIMITATIONS &amp; SEMINAR DISCUSSION</div>
+              <h2 class="ed-title">研究限制、跨篇對話與研究生 Seminar 討論</h2>
+            </div>
+            <div class="ed-page-tag">12 / 12</div>
+          </div>
+          <div class="ed-body">
+            <div style="display:grid; grid-template-columns: 0.92fr 1.08fr; gap:28px; flex:1;">
+              <div style="display:flex; flex-direction:column; gap:14px; justify-content:space-between;">
+                <div class="bg-seashell" style="padding:18px 22px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">LIMITATION 01 · 單邊視角</div>
+                  <p style="font-size:15px; line-height:1.5; margin-top:4px;">僅從提供者檔案與員工訪談出發，未與同一批旅客的事後主觀公平感知與留存率配對驗證。</p>
+                </div>
+                <div class="bg-tangerine" style="padding:18px 22px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">LIMITATION 02 · 排除 48 筆未結案（關鍵缺口！）</div>
+                  <p style="font-size:15px; line-height:1.5; margin-top:4px; font-weight:600;">僅分析 432 筆已結案成功案例，排除了 48 筆未解決爭議案——無法得知「資訊公平與法規解釋何時會失效」。</p>
+                </div>
+                <div class="bg-sky" style="padding:18px 22px;">
+                  <div style="font-family:var(--font-en); font-size:12px; font-weight:800;">LIMITATION 03 · 產業與文化界線</div>
+                  <p style="font-size:15px; line-height:1.5; margin-top:4px;">限定中國航空業；高度標準化環境的發現尚待延伸至其他文化與高接觸服務業檢驗。</p>
+                </div>
+              </div>
+
+              <div style="border-left: 6px solid var(--mustard-yellow); border-right: 6px solid var(--mustard-yellow); padding: 26px 32px; background: var(--surface-dark-tint); display:flex; flex-direction:column; justify-content:space-between;">
+                <div>
+                  <span style="background:var(--pink-quartz); color:var(--muted-black); padding:5px 14px; border-radius:999px; font-size:12.5px; font-weight:800;">CROSS-PAPER SEMINAR PROMPTS</span>
+                  <h3 style="font-size:26px; font-weight:900; margin:16px 0 18px;">跨篇思辨與研究延伸提問</h3>
+                  <div style="display:flex; flex-direction:column; gap:18px;">
+                    <div style="border-top:1px solid var(--line-on-dark); padding-top:14px;">
+                      <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">Q1 · 補齊那 48 筆失敗案 × Double Deviation</div>
+                      <p style="font-size:16.5px; line-height:1.55;">把本研究排除的「48 筆未結案爭議」放進 VanVaerenbergh2019 的 SRJ 時間軸來看：當資訊公平遇到僵化法規解釋失效時，顧客會如何觸發 Double Deviation？</p>
+                    </div>
+                    <div style="border-top:1px solid var(--line-on-dark); padding-top:14px;">
+                      <div style="font-family:var(--font-en); color:var(--sky); font-weight:800; font-size:14px; margin-bottom:6px;">Q2 · LLM / AI 如何介入解決「雙邊資訊不對稱」？</div>
+                      <p style="font-size:16.5px; line-height:1.55;">若在 OTA 訂票或異常發生當下導入 LLM 提供個人化政策摘要與改簽建議（Informational Justice），是否可能反而引起新的信任或責任歸因爭議？</p>
+                    </div>
+                  </div>
+                </div>
+                <div style="font-size:13.5px; opacity:0.88; border-top:1px solid var(--line-on-dark); padding-top:12px;">
+                  已建立共享概念頁：[公平理論] 與 [員工授權與彈性]，持續串連更多論文！
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="ed-footer">
+            <span>來源知識庫：${DECK_DATA.meta.wikiSource}</span>
+            <span>END OF DECK · 12 / 12</span>
+          </div>
+        </section>
+      `;
+    }
+
+    function initDeck() {
+      renderSlides();
+
+      const stage = document.getElementById("stage");
+      const scaleBox = document.getElementById("scaleBox");
+      const slides = Array.from(document.querySelectorAll(".slide"));
+      const total = slides.length;
+      let current = 0;
+
+      const btnPrev = document.getElementById("btnPrev");
+      const btnNext = document.getElementById("btnNext");
+      const counter = document.getElementById("counter");
+      const progressFill = document.getElementById("progressFill");
+      const notesDrawer = document.getElementById("notesDrawer");
+      const notesBody = document.getElementById("notesBody");
+      const btnNotes = document.getElementById("btnNotes");
+      const btnOverview = document.getElementById("btnOverview");
+      const btnPrint = document.getElementById("btnPrint");
+      const overviewModal = document.getElementById("overviewModal");
+      const overviewGrid = document.getElementById("overviewGrid");
+      const btnCloseOv = document.getElementById("btnCloseOv");
+
+      const pad = (n) => String(n).padStart(2, "0");
+
+      function fitCanvas() {
+        const rect = stage.getBoundingClientRect();
+        const scale = Math.min((rect.width - 24) / 1600, (rect.height - 24) / 900, 1.25);
+        scaleBox.style.transform = `scale(${Math.max(scale, 0.2)})`;
+      }
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= total) return;
+        current = idx;
+        slides.forEach((s, i) => s.classList.toggle("active", i === current));
+        counter.textContent = `${pad(current + 1)} / ${pad(total)}`;
+        progressFill.style.width = `${((current + 1) / total) * 100}%`;
+        btnPrev.disabled = current === 0;
+        btnNext.disabled = current === total - 1;
+        notesBody.textContent = DECK_DATA.notes[current] || "";
+        Array.from(overviewGrid.children).forEach((card, i) =>
+          card.classList.toggle("current", i === current)
+        );
+      }
+
+      function buildOverview() {
+        overviewGrid.innerHTML = "";
+        slides.forEach((s, i) => {
+          const card = document.createElement("div");
+          card.className = "ov-card" + (i === current ? " current" : "");
+          card.innerHTML = `
+            <div style="font-family:var(--font-en); font-size:12px; font-weight:800; margin-bottom:6px;">SLIDE ${pad(i + 1)}</div>
+            <div style="font-size:16px; font-weight:800; margin-bottom:6px;">${s.dataset.title || ""}</div>
+            <div style="font-size:13px; line-height:1.45; opacity:0.85;">${(DECK_DATA.notes[i] || "").slice(0, 60)}...</div>
+          `;
+          card.addEventListener("click", () => {
+            goTo(i);
+            overviewModal.classList.remove("open");
+            btnOverview.classList.remove("active");
+          });
+          overviewGrid.appendChild(card);
+        });
+      }
+
+      btnPrev.addEventListener("click", () => goTo(current - 1));
+      btnNext.addEventListener("click", () => goTo(current + 1));
+      btnPrint.addEventListener("click", () => window.print());
+
+      btnNotes.addEventListener("click", () => {
+        const open = notesDrawer.classList.toggle("open");
+        btnNotes.classList.toggle("active", open);
+        requestAnimationFrame(fitCanvas);
+      });
+
+      btnOverview.addEventListener("click", () => {
+        const open = overviewModal.classList.toggle("open");
+        btnOverview.classList.toggle("active", open);
+      });
+
+      btnCloseOv.addEventListener("click", () => {
+        overviewModal.classList.remove("open");
+        btnOverview.classList.remove("active");
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        if (e.key === "ArrowRight" || e.key === " " || e.key === "PageDown") {
+          e.preventDefault();
+          goTo(current + 1);
+        } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+          e.preventDefault();
+          goTo(current - 1);
+        } else if (e.key === "g" || e.key === "G") {
+          const open = overviewModal.classList.toggle("open");
+          btnOverview.classList.toggle("active", open);
+        } else if (e.key === "n" || e.key === "N") {
+          const open = notesDrawer.classList.toggle("open");
+          btnNotes.classList.toggle("active", open);
+          requestAnimationFrame(fitCanvas);
+        } else if (e.key === "Escape") {
+          overviewModal.classList.remove("open");
+          btnOverview.classList.remove("active");
+        }
+      });
+
+      // Slide 6 Interactive Sankey Highlight
+      const skBtns = document.querySelectorAll("#sankeyFilters .pill-btn");
+      const skCards = document.querySelectorAll(".sankey-card");
+      skBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          skBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          const target = btn.dataset.sk;
+          skCards.forEach((card) => {
+            if (target === "all") {
+              card.classList.remove("dimmed");
+            } else {
+              card.classList.toggle("dimmed", card.dataset.group !== target);
+            }
+          });
+        });
+      });
+
+      buildOverview();
+      goTo(0);
+      window.addEventListener("resize", fitCanvas);
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitCanvas);
+      } else {
+        fitCanvas();
+      }
+    }
+
+    initDeck();
+  </script>
+</body>
+</html>
